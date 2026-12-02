@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord des QCM · La Prof qui Compte</title>
+<meta name="description" content="Espace professeur des QCM en classe : ouverture des QCM, notes, rapport d’activité suspecte et corrections à imprimer.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Tableau de bord des QCM · La Prof qui Compte">
+<meta property="og:description" content="Espace professeur des QCM en classe.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--paper:#faf7f0;--ink:#1f2328;--amber:#e8a33a;--teal:#0f766e;--red:#c0392b;--mut:#5f6670;--line:#ddd6c8;--card:#fff;
+  --f:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fh:Oswald,"Arial Narrow",Inter,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--f)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+nav.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:600}
+nav.top h1{margin:0;font:600 1.25rem var(--fh);letter-spacing:.03em;flex:1}
+nav.top .etat{font-size:.85rem;opacity:.8}
+nav.top button{border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;padding:7px 12px;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:18px}
+.onglets{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.onglets button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700}
+.onglets button.on{background:var(--ink);color:#fff}
+.onglets .badge{display:inline-block;min-width:22px;border-radius:999px;background:var(--red);color:#fff;font-size:.8rem;padding:0 6px;margin-left:6px}
+.vue[hidden],[hidden]{display:none!important}
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.carte h2{margin:0;font:600 1.2rem var(--fh);letter-spacing:.02em}
+.carte .ong{color:var(--mut);font-size:.85rem;margin:2px 0 10px}
+.ligne{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.ligne label{display:flex;align-items:center;gap:6px}
+.ligne input[type=number]{width:70px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.ligne input[type=text]{flex:1;min-width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.inter{display:flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:10px 14px;font-weight:800;color:#fff;background:#8b949e;width:100%;justify-content:center;font-size:1.05rem}
+.inter.on{background:var(--teal)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.b{border:1px solid var(--ink);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600}
+.b.p{background:var(--ink);color:#fff}
+.b.r{border-color:var(--red);color:var(--red)}
+.b:disabled{opacity:.4;cursor:default}
+.info{font-size:.85rem;color:var(--mut)}
+.err{color:var(--red);font-weight:700}
+.ok{color:var(--teal);font-weight:700}
+.filtres{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filtres select{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:8px 10px;border-bottom:1px solid #eee6d6;text-align:left;vertical-align:middle}
+th{background:#f2ecdf;font-size:.82rem;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+tr.alerte td{background:#fbeeec}
+.st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.8rem;font-weight:700;background:#eee}
+.st.Terminé{background:#dff2ee;color:#0b5a53}.st.Bloqué,.st.Interrompu{background:#fbe1dd;color:#8e2a1f}.st.cours{background:#fff2d6;color:#7a4b00}.st.rien{background:#f2f2f2;color:#888}
+.flag{font-weight:800;color:var(--red);white-space:nowrap}
+.ev{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;background:#fff;border-radius:6px}
+.ev.suspect{border-color:var(--amber)}.ev.blocage{border-color:var(--red)}
+.ev small{color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(20,22,26,.55);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+.modal .fen{background:var(--paper);border-radius:18px;max-width:820px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal .fen h2{margin:0 0 6px;font:600 1.35rem var(--fh)}
+.fermer{float:right;border:0;background:#e9e2d3;border-radius:10px;width:38px;height:36px;font-size:1.1rem}
+.tent{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}
+.login{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.login h2{margin:0 0 14px;font:600 1.4rem var(--fh)}
+.login input[type=password]{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:1.05rem;margin-bottom:10px}
+.login .b{width:100%;padding:12px}
+.vide{color:var(--mut);padding:20px;text-align:center}
+@media (max-width:700px){th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<nav class="top"><a href="../index.html">← Accueil</a><h1>Tableau de bord des QCM</h1><span class="etat" id="etat"></span><button id="rafraichir" hidden>Actualiser</button><button id="deco" hidden>Se déconnecter</button></nav>
+<main>
+  <div class="login" id="vLogin">
+    <h2>Espace professeur</h2>
+    <input type="password" id="mdp" placeholder="Mot de passe" autocomplete="current-password">
+    <label class="info" style="display:flex;gap:6px;align-items:center;margin-bottom:12px"><input type="checkbox" id="retenir" checked> Rester connectée sur cet appareil</label>
+    <button class="b p" id="go">Se connecter</button>
+    <p class="err" id="msgLogin"></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="onglets" id="onglets">
+      <button data-v="vQcm" class="on">QCM</button>
+      <button data-v="vRes">Résultats</button>
+      <button data-v="vSus">Activité suspecte <span class="badge" id="nbSus" hidden></span></button>
+    </div>
+
+    <section class="vue" id="vQcm"><div class="cartes" id="cartes"></div></section>
+
+    <section class="vue" id="vRes" hidden>
+      <div class="filtres">
+        <select id="fQcm"></select><select id="fClasse"></select>
+        <button class="b" id="export">⬇ Export Excel (CSV)</button>
+        <button class="b p" id="pdf">🖨 PDF des corrections</button>
+        <select id="pdfChoix" title="Quelle copie imprimer pour chaque élève"><option value="derniere">Dernière copie de chaque élève</option><option value="meilleure">Meilleure copie de chaque élève</option><option value="toutes">Toutes les copies</option></select>
+      </div>
+      <div id="tabRes"></div>
+      <p class="info">⚠ = événements suspects ou blocage (cliquer sur le pseudo pour le rapport). ⏱ = moins de 5 secondes par question en moyenne.</p>
+    </section>
+
+    <section class="vue" id="vSus" hidden>
+      <div class="filtres"><select id="sQcm"></select><select id="sClasse"></select><label class="info"><input type="checkbox" id="sTout"> Afficher aussi les événements normaux</label></div>
+      <div id="tabSus"></div>
+    </section>
+  </div>
+</main>
+<div class="modal" id="modal" hidden><div class="fen" id="fen"></div></div>
+
+<script>
+'use strict';
+const API = window.QCM_API || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = s => esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(-?\d+(?:[.,]\d+)?)/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\r?\n/g, '<br>').replace(/ ([?!:;%»])/g, '\u00a0$1');
+const nb = v => v == null || v === '' || isNaN(v) ? '' : String(Math.round(v * 100) / 100).replace('.', ',');
+const dt = iso => iso ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ') : '';
+const jour = iso => iso ? new Date(iso).toLocaleDateString('fr-FR') : '';
+const duree = (a, b) => { if (!a || !b) return ''; const s = Math.round((new Date(b) - new Date(a)) / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0'); };
+const cle = (q, c, p) => [q, c, p].map(x => String(x || '').trim().toLowerCase()).join('|');
+let MDP = ''; try { MDP = localStorage.getItem('qcm_prof_mdp') || sessionStorage.getItem('qcm_prof_mdp') || ''; } catch (e) {}
+let D = null;
+
+async function appel(action, data) {
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, mdp: MDP }, data || {})), redirect: 'follow' });
+    const o = await r.json();
+    if (!o.ok && o.err === 'mdp') { deconnecter('Mot de passe refusé.'); }
+    return o;
+  } catch (e) { $('etat').textContent = 'Hors ligne'; return { ok: false, err: 'Pas de connexion internet' }; }
+}
+
+/* ---------- Connexion ---------- */
+async function connecter() {
+  MDP = $('mdp').value; if (!MDP) return;
+  $('msgLogin').textContent = '';
+  const o = await charger();
+  if (!o || !o.ok) { $('msgLogin').textContent = o && o.err !== 'mdp' ? o.err : 'Mot de passe refusé.'; return; }
+  try { ($('retenir').checked ? localStorage : sessionStorage).setItem('qcm_prof_mdp', MDP); } catch (e) {}
+}
+function deconnecter(msg) {
+  MDP = ''; D = null;
+  try { localStorage.removeItem('qcm_prof_mdp'); sessionStorage.removeItem('qcm_prof_mdp'); } catch (e) {}
+  $('app').hidden = true; $('vLogin').hidden = false; $('deco').hidden = $('rafraichir').hidden = true;
+  $('msgLogin').textContent = msg || ''; $('etat').textContent = '';
+}
+$('go').onclick = connecter;
+$('mdp').addEventListener('keydown', e => { if (e.key === 'Enter') connecter(); });
+$('deco').onclick = () => deconnecter();
+$('rafraichir').onclick = () => charger();
+
+async function charger() {
+  $('etat').textContent = 'Mise à jour…';
+  const o = await appel('prof_etat');
+  if (!o.ok) { $('etat').textContent = o.err === 'mdp' ? '' : 'Erreur : ' + o.err; return o; }
+  D = o;
+  $('vLogin').hidden = true; $('app').hidden = false; $('deco').hidden = $('rafraichir').hidden = false;
+  $('etat').textContent = 'À jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  rendre();
+  return o;
+}
+setInterval(() => { if (D && !document.hidden && $('modal').hidden && !document.activeElement.matches('input,select')) charger(); }, 20000);
+
+/* ---------- Onglets ---------- */
+$('onglets').onclick = e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  $('onglets').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.vue').forEach(v => { v.hidden = v.id !== b.dataset.v; });
+};
+function remplirSelect(sel, items, tous) {
+  const v = sel.value;
+  sel.innerHTML = (tous ? `<option value="">${tous}</option>` : '') + items.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+}
+function rendre() {
+  rendreQcm();
+  const qs = D.qcms.map(q => [q.id, q.titre]);
+  const cls = [...new Set(D.eleves.map(e => e.classe).concat(D.copies.map(c => c.classe)))].sort().map(c => [c, c]);
+  remplirSelect($('fQcm'), qs); remplirSelect($('fClasse'), cls, 'Toutes les classes');
+  remplirSelect($('sQcm'), qs, 'Tous les QCM'); remplirSelect($('sClasse'), cls, 'Toutes les classes');
+  rendreRes(); rendreSus();
+}
+
+/* ---------- Vue QCM ---------- */
+function rendreQcm() {
+  $('cartes').innerHTML = D.qcms.map((q, i) => `<div class="carte" data-i="${i}">
+    <h2>${esc(q.titre)}</h2><div class="ong">Onglet « ${esc(q.id)} » · ${q.nbQuestions} question(s) dans la banque${q.nbErreurs ? ` · <span class="err">${q.nbErreurs} à corriger</span>` : ''}</div>
+    <button class="inter ${q.ouvert ? 'on' : ''}" data-a="ouvert">${q.ouvert ? '🟢 OUVERT aux élèves' : '⚪ Fermé'}</button>
+    <div class="ligne"><label>Questions tirées <input type="number" min="1" max="200" value="${q.n}" data-a="n"></label>
+      <label>Tentatives max <input type="number" min="1" max="20" value="${q.tentatives}" data-a="tentatives"></label></div>
+    <div class="ligne"><label><input type="checkbox" ${q.calc ? 'checked' : ''} data-a="calc"> Calculatrice</label></div>
+    <div class="ligne"><label style="flex:1">Classes <input type="text" value="${esc(q.classes)}" placeholder="toutes" data-a="classes"></label></div>
+    <div class="btns"><button class="b" data-a="verifier">Vérifier</button><button class="b" data-a="essai">Essayer ↗</button><button class="b" data-a="papier">Version papier</button></div>
+    <div class="info" data-zone></div></div>`).join('') || '<p class="vide">Aucun QCM : ajoute une ligne dans l’onglet QCM du Google Sheet (ou menu QCM → Nouvelle banque).</p>';
+}
+$('cartes').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.tagName === 'INPUT') return;
+  const carte = b.closest('[data-i]'), q = D.qcms[+carte.dataset.i], zone = carte.querySelector('[data-zone]');
+  if (b.dataset.a === 'ouvert') {
+    q.ouvert = !q.ouvert; rendreQcm();
+    const o = await appel('prof_qcm', { qcm: q.id, champ: 'ouvert', valeur: q.ouvert });
+    if (!o.ok) { q.ouvert = !q.ouvert; rendreQcm(); alert(o.err); }
+  } else if (b.dataset.a === 'verifier') {
+    zone.innerHTML = 'Vérification…';
+    const o = await appel('prof_verifier', { qcm: q.id });
+    if (!o.ok) { zone.innerHTML = `<span class="err">${esc(o.err)}</span>`; return; }
+    const types = Object.entries(o.parType).map(([t, n]) => n + ' ' + t).join(', ');
+    zone.innerHTML = `<p class="${o.erreurs.length ? 'err' : 'ok'}">${o.nb} question(s) valable(s) (${esc(types)}). ${o.erreurs.length ? o.erreurs.length + ' ligne(s) à corriger :' : 'Aucune erreur.'}</p>` +
+      o.erreurs.map(x => `<div>Ligne ${x.ligne} : ${esc(x.msg)}</div>`).join('');
+  } else if (b.dataset.a === 'essai') {
+    try { localStorage.setItem('qcm_essai', JSON.stringify({ mdp: MDP, t: Date.now() })); } catch (x) {}
+    window.open('index.html#essai=' + encodeURIComponent(q.id), '_blank');
+  } else if (b.dataset.a === 'papier') {
+    const n = prompt('Nombre de questions pour la version papier ?', q.n);
+    if (!n) return;
+    const w = fenetreImpression('Version papier');
+    const o = await appel('prof_papier', { qcm: q.id, n: +n });
+    if (!o.ok) { w.document.body.innerHTML = '<p>' + esc(o.err) + '</p>'; return; }
+    imprimerPapier(w, o);
+  }
+});
+$('cartes').addEventListener('change', async e => {
+  const i = e.target; if (!i.dataset.a) return;
+  const q = D.qcms[+i.closest('[data-i]').dataset.i];
+  const valeur = i.type === 'checkbox' ? i.checked : i.type === 'number' ? +i.value : i.value.trim();
+  const o = await appel('prof_qcm', { qcm: q.id, champ: i.dataset.a, valeur });
+  if (!o.ok) alert(o.err); else { q[i.dataset.a] = valeur; }
+});
+
+/* ---------- Vue Résultats ---------- */
+function suspects(qcm, classe, pseudo) {
+  return D.journal.filter(j => (j.gravite === 'suspect' || j.gravite === 'blocage') && cle('', j.classe, j.pseudo) === cle('', classe, pseudo) && (!j.qcm || j.qcm === qcm));
+}
+function lignesRes() {
+  const qcm = $('fQcm').value, cl = $('fClasse').value, q = D.qcms.find(x => x.id === qcm);
+  if (!q) return [];
+  const par = {};
+  D.eleves.filter(e => (!cl || e.classe === cl) && (!q.classes || q.classes.split(',').map(s => s.trim().toLowerCase()).includes(e.classe.toLowerCase()))).forEach(e => { par[cle(qcm, e.classe, e.pseudo)] = { classe: e.classe, pseudo: e.pseudo, t: [] }; });
+  D.copies.filter(c => c.qcm === qcm && (!cl || c.classe === cl)).forEach(c => {
+    const k = cle(qcm, c.classe, c.pseudo);
+    (par[k] = par[k] || { classe: c.classe, pseudo: c.pseudo, t: [] }).t.push(c);
+  });
+  return Object.values(par).map(r => {
+    r.t.sort((a, b) => String(a.debut).localeCompare(String(b.debut)));
+    const term = r.t.filter(c => c.statut === 'Terminé');
+    r.derniere = r.t[r.t.length - 1] || null;
+    r.derniereTerm = term[term.length - 1] || null;
+    r.meilleure = term.slice().sort((a, b) => (b.points / b.sur) - (a.points / a.sur))[0] || null;
+    r.sus = suspects(qcm, r.classe, r.pseudo);
+    r.rapide = term.some(c => c.debut && c.fin && (new Date(c.fin) - new Date(c.debut)) / 1000 / c.sur < 5);
+    return r;
+  }).sort((a, b) => a.classe.localeCompare(b.classe) || a.pseudo.localeCompare(b.pseudo, 'fr', { sensitivity: 'base' }));
+}
+function rendreRes() {
+  const L = lignesRes(), qcm = $('fQcm').value;
+  if (!L.length) { $('tabRes').innerHTML = '<p class="vide">Aucun élève ni aucune copie pour ce choix.</p>'; return; }
+  const s20 = c => c ? nb(c.points / c.sur * 20) : '';
+  $('tabRes').innerHTML = `<table><thead><tr><th>Classe</th><th>Pseudo</th><th>État</th><th>Dernière note</th><th>Meilleure</th><th>Sur 20</th><th>Durée</th><th>Tent.</th><th></th></tr></thead><tbody>` +
+    L.map(r => {
+      const d = r.derniere, st = !d ? 'rien' : d.statut === 'En cours' ? 'cours' : d.statut;
+      const bloque = d && (d.statut === 'Bloqué' || d.statut === 'Interrompu' || d.statut === 'En cours') && !d.reprise;
+      const etiq = !d ? 'pas fait' : d.statut + (d.reprise ? ' (reprise autorisée)' : '');
+      return `<tr class="${r.sus.length ? 'alerte' : ''}"><td>${esc(r.classe)}</td><td><a href="#" data-rap="${esc(r.classe)}|${esc(r.pseudo)}"><b>${esc(r.pseudo)}</b></a> ${r.sus.length ? `<span class="flag">⚠ ${r.sus.length}</span>` : ''} ${r.rapide ? '<span class="flag">⏱</span>' : ''}</td>
+        <td><span class="st ${st}">${esc(etiq)}</span>${d && d.motif ? `<div class="info">${esc(d.motif)}</div>` : ''}</td>
+        <td class="n">${r.derniereTerm ? nb(r.derniereTerm.points) + ' / ' + r.derniereTerm.sur : (d && d.points != null && d.statut === 'Bloqué' ? '<span class="info">(' + nb(d.points) + ' / ' + d.sur + ' au blocage)</span>' : '')}</td>
+        <td class="n">${r.meilleure ? nb(r.meilleure.points) + ' / ' + r.meilleure.sur : ''}</td><td class="n">${s20(r.meilleure)}</td>
+        <td>${r.derniereTerm ? duree(r.derniereTerm.debut, r.derniereTerm.fin) : ''}</td><td>${r.t.length || ''}</td>
+        <td>${bloque ? `<button class="b r" data-aut="${esc(d.id)}">Autoriser une nouvelle tentative</button>` : ''}</td></tr>`;
+    }).join('') + '</tbody></table>';
+}
+['fQcm', 'fClasse'].forEach(id => $(id).onchange = rendreRes);
+$('tabRes').addEventListener('click', async e => {
+  const a = e.target.closest('[data-aut]');
+  if (a) {
+    if (!a.dataset.sur) { a.dataset.sur = 1; a.textContent = 'Confirmer ?'; setTimeout(() => { if (a.isConnected) { delete a.dataset.sur; a.textContent = 'Autoriser une nouvelle tentative'; } }, 4000); return; }
+    a.disabled = true;
+    const o = await appel('prof_autoriser', { id: a.dataset.aut });
+    if (!o.ok) alert(o.err); charger(); return;
+  }
+  const r = e.target.closest('[data-rap]'); if (r) { e.preventDefault(); const [c, p] = r.dataset.rap.split('|'); rapport(c, p); }
+});
+
+/* Export CSV (s'ouvre dans Excel : séparateur « ; », virgule décimale) */
+$('export').onclick = () => {
+  const q = D.qcms.find(x => x.id === $('fQcm').value); if (!q) return;
+  const L = lignesRes();
+  const ent = ['QCM', 'Classe', 'Pseudo', 'Tentatives', 'Dernier état', 'Dernière note', 'Meilleure note', 'Sur', 'Meilleure sur 20', 'Date', 'Durée', 'Événements suspects', 'Motif du blocage'];
+  const lig = L.map(r => [q.titre, r.classe, r.pseudo, r.t.length, r.derniere ? r.derniere.statut : 'pas fait', r.derniereTerm ? nb(r.derniereTerm.points) : '', r.meilleure ? nb(r.meilleure.points) : '',
+    r.meilleure ? r.meilleure.sur : '', r.meilleure ? nb(r.meilleure.points / r.meilleure.sur * 20) : '', r.derniere ? jour(r.derniere.debut) : '', r.derniereTerm ? duree(r.derniereTerm.debut, r.derniereTerm.fin) : '', r.sus.length || '', r.derniere ? r.derniere.motif : '']);
+  const csv = '﻿' + [ent].concat(lig).map(l => l.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = ('Notes - ' + q.titre + ($('fClasse').value ? ' - ' + $('fClasse').value : '') + '.csv').replace(/[\\/:*?"<>|]/g, '-');
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+/* ---------- Vue Activité suspecte ---------- */
+function rendreSus() {
+  const qcm = $('sQcm').value, cl = $('sClasse').value, tout = $('sTout').checked;
+  const J = D.journal.filter(j => j.pseudo && (!qcm || j.qcm === qcm || !j.qcm) && (!cl || j.classe === cl) && (tout || j.gravite !== 'info'));
+  const nbS = D.journal.filter(j => j.gravite === 'blocage' && j.date && new Date(j.date).toDateString() === new Date().toDateString()).length;
+  $('nbSus').hidden = !nbS; $('nbSus').textContent = nbS;
+  if (!J.length) { $('tabSus').innerHTML = '<p class="vide">Aucune activité suspecte.</p>'; return; }
+  const g = {};
+  J.forEach(j => { const k = j.classe + '|' + j.pseudo; (g[k] = g[k] || []).push(j); });
+  const titre = id => (D.qcms.find(q => q.id === id) || {}).titre || id;
+  $('tabSus').innerHTML = Object.entries(g).sort((a, b) => b[1].filter(x => x.gravite !== 'info').length - a[1].filter(x => x.gravite !== 'info').length).map(([k, l]) => {
+    const [c, p] = k.split('|');
+    const nbB = l.filter(x => x.gravite === 'blocage').length, nbSu = l.filter(x => x.gravite === 'suspect').length;
+    return `<div class="carte" style="margin-bottom:12px"><h2><a href="#" data-rap="${esc(k)}">${esc(p)}</a> <span class="info">${esc(c)}</span></h2>
+      <p class="info">${nbB ? `<span class="err">${nbB} blocage(s)</span> · ` : ''}${nbSu} événement(s) suspect(s)</p>` +
+      l.slice().reverse().slice(0, 8).map(j => `<div class="ev ${j.gravite}"><small>${dt(j.date)}${j.qcm ? ' · ' + esc(titre(j.qcm)) : ''}</small><br><b>${esc(j.evenement)}</b>${j.detail ? ' — ' + esc(j.detail) : ''}</div>`).join('') +
+      (l.length > 8 ? `<a href="#" data-rap="${esc(k)}">Voir tout (${l.length})</a>` : '') + '</div>';
+  }).join('');
+}
+['sQcm', 'sClasse', 'sTout'].forEach(id => $(id).onchange = rendreSus);
+$('tabSus').addEventListener('click', e => { const r = e.target.closest('[data-rap]'); if (r) { e.preventDefault(); const [c, p] = r.dataset.rap.split('|'); rapport(c, p); } });
+
+/* ---------- Rapport d'un pseudo ---------- */
+function rapport(classe, pseudo) {
+  const titre = id => (D.qcms.find(q => q.id === id) || {}).titre || id || 'Connexion';
+  const C = D.copies.filter(c => cle('', c.classe, c.pseudo) === cle('', classe, pseudo)).sort((a, b) => String(b.debut).localeCompare(String(a.debut)));
+  const J = D.journal.filter(j => cle('', j.classe, j.pseudo) === cle('', classe, pseudo));
+  const horsCopie = J.filter(j => !j.id);
+  $('fen').innerHTML = `<button class="fermer" id="xModal">✕</button><h2>Rapport : ${esc(pseudo)}</h2><p class="info">${esc(classe)} · ${C.length} tentative(s) · ${J.filter(j => j.gravite !== 'info').length} événement(s) suspect(s) ou blocage(s)</p>` +
+    C.map(c => {
+      const ev = J.filter(j => j.id === c.id);
+      const rapide = c.statut === 'Terminé' && c.debut && c.fin && (new Date(c.fin) - new Date(c.debut)) / 1000 / c.sur < 5;
+      return `<div class="tent"><b>${esc(titre(c.qcm))}</b> · tentative ${c.tentative} · <span class="st ${c.statut === 'En cours' ? 'cours' : c.statut}">${esc(c.statut)}</span>${c.reprise ? ' <span class="info">(reprise autorisée)</span>' : ''}
+        <div class="info">${dt(c.debut)}${c.fin ? ' → ' + new Date(c.fin).toLocaleTimeString('fr-FR') + ' (' + duree(c.debut, c.fin) + ')' : ''} · ${esc(c.appareil)}${c.points != null ? ' · note ' + nb(c.points) + ' / ' + c.sur : ''}</div>
+        ${c.motif ? `<div class="err">Motif : ${esc(c.motif)}</div>` : ''}${rapide ? '<div class="err">⏱ Très rapide : moins de 5 s par question en moyenne</div>' : ''}
+        ${ev.map(j => `<div class="ev ${j.gravite}"><small>${new Date(j.date).toLocaleTimeString('fr-FR')}</small> <b>${esc(j.evenement)}</b>${j.detail ? ' — ' + esc(j.detail) : ''}</div>`).join('')}</div>`;
+    }).join('') +
+    (horsCopie.length ? '<h3>Connexions</h3>' + horsCopie.map(j => `<div class="ev ${j.gravite}"><small>${dt(j.date)}</small> <b>${esc(j.evenement)}</b>${j.detail ? ' — ' + esc(j.detail) : ''}</div>`).join('') : '') +
+    (!C.length && !horsCopie.length ? '<p class="vide">Rien pour ce pseudo.</p>' : '');
+  $('modal').hidden = false;
+  $('xModal').onclick = () => { $('modal').hidden = true; };
+}
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').hidden = true; });
+
+/* ---------- Impression (PDF) en noir et blanc ---------- */
+const CSS_PRINT = `@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:10.5pt/1.35 Verdana,Arial,sans-serif;color:#000;margin:0}
+.barre{position:sticky;top:0;background:#fff;padding:10px;border-bottom:1px solid #000;display:flex;gap:10px;align-items:center}
+.barre button{font:inherit;font-weight:bold;padding:8px 16px;border:2px solid #000;background:#fff;cursor:pointer}
+@media print{.barre{display:none}}
+.copie{page-break-after:always;break-after:page;padding:4mm 0}.copie:last-child{page-break-after:auto;break-after:auto}
+.ent{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:8px}
+.ent h1{font-size:13pt;margin:0}.ent .note{font-size:15pt;font-weight:bold;white-space:nowrap}
+.q{break-inside:avoid;page-break-inside:avoid;margin:0 0 8px;padding-bottom:6px;border-bottom:1px dotted #999}
+.q .t{font-weight:bold}.q .pts{float:right;font-weight:bold;margin-left:8px}
+.o{margin:2px 0 2px 14px}.o.bonne{font-weight:bold;text-decoration:underline}
+.case{display:inline-block;width:11px;height:11px;border:1px solid #000;margin-right:5px;vertical-align:-1px;text-align:center;line-height:9px;font-size:10px}
+.exp{font-style:italic;margin:3px 0 0 14px}.leg{font-size:8.5pt;margin:2px 0 8px}
+.mention{font-style:italic;font-size:9pt;margin:2px 0 2px 14px}
+.ligneRep{margin:6px 0 2px 14px}.ligneRep span{display:inline-block;width:55%;border-bottom:1px dotted #000}
+img{max-width:60%;max-height:55mm;display:block;margin:4px 0 4px 14px}sup{font-size:.7em}`;
+function fenetreImpression(titre) {
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${CSS_PRINT}</style></head><body><p style="padding:20px">Préparation…</p></body></html>`);
+  w.document.close();
+  return w;
+}
+function finImpression(w, titre, html) {
+  w.document.title = titre;
+  w.document.body.innerHTML = `<div class="barre"><button onclick="print()">🖨 Imprimer / Enregistrer en PDF</button><span>Dans la fenêtre d’impression, choisis ton imprimante ou « Enregistrer au format PDF ».</span></div>` + html;
+}
+const L5 = 'ABCDE';
+function questionHtml(q, i, mode) {   // mode : 'copie' (réponses de l'élève), 'sujet' (vierge), 'corrige'
+  let h = `<div class="q">${mode !== 'sujet' && mode !== 'corrige' ? `<span class="pts">${nb(q.pts)} / 1</span>` : ''}<div class="t">${i + 1}. ${fmt(q.t)}</div>${q.img ? `<img src="${esc(q.img)}" alt="Illustration">` : ''}`;
+  if (q.type === 'MULTI') h += '<div class="mention">Attention : plusieurs réponses possibles.</div>';
+  if (q.o) {
+    const sel = Array.isArray(q.r) ? q.r : [];
+    q.o.forEach((o, j) => {
+      const bonne = mode !== 'sujet' && q.a.includes(j), coche = mode === 'copie' && sel.includes(j);
+      const marque = mode === 'corrige' ? (bonne ? 'X' : '') : coche ? 'X' : '';
+      h += `<div class="o${bonne ? ' bonne' : ''}"><span class="case">${marque}</span>${q.type === 'VF' ? '' : L5[j] + ') '}${fmt(o)}${mode === 'copie' && bonne ? ' ✓' : ''}${mode === 'copie' && coche && !bonne ? ' ✗' : ''}</div>`;
+    });
+    if (mode === 'copie' && !sel.length) h += '<div class="mention">Pas de réponse.</div>';
+  } else {
+    if (mode === 'sujet') h += `<div class="ligneRep">Réponse : <span></span> ${esc(q.u || '')}</div>`;
+    else {
+      if (mode === 'copie') h += `<div class="o">Réponse donnée : ${q.r == null || q.r === '' ? '<i>pas de réponse</i>' : '<b>' + esc(String(q.r).replace(/E(-?\d+)/, ' × 10^$1')) + '</b> ' + esc(q.u || '')} ${q.etat === 'juste' ? '✓' : q.r ? '✗' : ''}</div>`;
+      h += `<div class="o bonne">Réponse attendue : ${fmt(q.n)} ${esc(q.u || '')}</div>`;
+    }
+  }
+  if (mode !== 'sujet' && q.e) h += `<div class="exp">${fmt(q.e)}</div>`;
+  return h + '</div>';
+}
+function imprimerPapier(w, o) {
+  const VL = 'ABCDEFGHJKLMNPRSTUVWXYZ', ver = VL[Math.floor(Math.random() * VL.length)] + (10 + Math.floor(Math.random() * 90));
+  const n = o.questions.length, multi = o.questions.some(q => q.type === 'MULTI');
+  const ent = (c) => `<div class="ent"><div><h1>${esc(o.titre)}${c ? ' — CORRIGÉ' : ''}</h1>${c ? '' : '<div>Pseudo : ………………………… Classe : ………… Date : ………………</div>'}</div><div class="note">Version ${ver}${c ? '' : '<br>Note : …… / ' + n}</div></div>
+    <div class="leg">Coche une seule case par question${multi ? ' (plusieurs si c’est indiqué)' : ''}. Bonne réponse : 1 point · mauvaise réponse ou pas de réponse : 0${multi ? ' · plusieurs réponses : 0,5 point si une partie est trouvée sans erreur' : ''}.</div>`;
+  finImpression(w, o.titre + ' - version papier ' + ver,
+    `<div class="copie">${ent(false)}${o.questions.map((q, i) => questionHtml(q, i, 'sujet')).join('')}</div><div class="copie">${ent(true)}${o.questions.map((q, i) => questionHtml(q, i, 'corrige')).join('')}</div>`);
+}
+$('pdf').onclick = async () => {
+  const q = D.qcms.find(x => x.id === $('fQcm').value); if (!q) return;
+  const choix = $('pdfChoix').value, L = lignesRes();
+  let ids = [];
+  L.forEach(r => {
+    if (choix === 'toutes') r.t.filter(c => c.statut === 'Terminé' || c.statut === 'Bloqué').forEach(c => ids.push(c.id));
+    else { const c = choix === 'meilleure' ? r.meilleure : r.derniereTerm; if (c) ids.push(c.id); }
+  });
+  if (!ids.length) { alert('Aucune copie terminée pour ce choix.'); return; }
+  const w = fenetreImpression('Corrections');
+  const o = await appel('prof_copies', { ids });
+  if (!o.ok) { w.document.body.innerHTML = '<p>' + esc(o.err) + '</p>'; return; }
+  const html = o.copies.filter(c => !c.err).map(c => `<div class="copie"><div class="ent"><div><h1>${esc(o.titres[c.qcm] || c.qcm)}</h1>
+      <div>Pseudo : <b>${esc(c.pseudo)}</b> · ${esc(c.classe)} · ${jour(c.debut)} · tentative ${c.tentative}${c.statut === 'Bloqué' ? ' · <b>TEST BLOQUÉ</b> (' + esc(c.motif) + ')' : ''}</div></div>
+      <div class="note">${nb(c.points)} / ${c.sur}<br><small>soit ${nb(c.points / c.sur * 20)} / 20</small></div></div>
+      <div class="leg">Case cochée = ta réponse · ✓ et souligné = bonne réponse · ✗ = mauvais choix</div>
+      ${c.questions.map((x, i) => questionHtml(x, i, 'copie')).join('')}</div>`).join('');
+  finImpression(w, 'Corrections - ' + q.titre, html);
+};
+
+/* ---------- Démarrage ---------- */
+if (!/^https:\/\//.test(API) && !/^\//.test(API)) { $('msgLogin').textContent = 'Renseigne d’abord l’adresse du script dans config.js.'; }
+else if (MDP) charger();
+</script>
+</body>
+</html>

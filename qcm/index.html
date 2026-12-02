@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QCM en classe · La Prof qui Compte</title>
+<meta name="description" content="QCM en classe de Mme Boudier : connecte-toi avec ton pseudo et ton code, puis réponds aux questions sur ton téléphone.">
+<link rel="canonical" href="https://laprofquicompte.github.io/qcm/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QCM en classe · La Prof qui Compte">
+<meta property="og:description" content="Les QCM de Mme Boudier, à faire en classe sur téléphone.">
+<meta property="og:url" content="https://laprofquicompte.github.io/qcm/">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="QCM en classe · La Prof qui Compte">
+<meta name="twitter:description" content="Les QCM de Mme Boudier, à faire en classe sur téléphone.">
+<meta name="theme-color" content="#1f2328">
+<style>
+:root{--paper:#faf7f0;--ink:#1f2328;--amber:#e8a33a;--teal:#0f766e;--red:#c0392b;--mut:#5f6670;--line:#ddd6c8;--card:#fff;
+  --f:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fh:Oswald,"Arial Narrow",Inter,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font:17px/1.45 var(--f);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav.top{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+nav.top a{color:#fff;text-decoration:none;font-weight:600}
+nav.top b{font-family:var(--fh);letter-spacing:.04em;font-weight:600;margin-left:auto}
+body.entest nav.top{display:none}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font:600 1.9rem/1.15 var(--fh);margin:6px 0 4px;letter-spacing:.01em}
+h2{font:600 1.35rem/1.2 var(--fh);margin:0 0 12px}
+.sous{color:var(--mut);margin:0 0 18px}
+.ecran[hidden]{display:none!important}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tuile{border:0;border-radius:16px;padding:22px 14px;background:var(--ink);color:#fff;font:600 1.3rem var(--fh);letter-spacing:.03em;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tuile:nth-child(3n+2){background:var(--teal)}.tuile:nth-child(3n){background:#8a5a12}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;background:var(--ink);color:#fff;font-weight:700;font-size:1.05rem}
+.btn.sec{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.ok{background:var(--teal)}
+.btn:disabled{opacity:.45}
+.retour{border:0;background:none;color:var(--mut);padding:6px 0;margin-bottom:8px;font-weight:600}
+label.champ span{display:block;font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--mut);margin:0 0 6px 2px}
+label.champ input{width:100%;height:54px;border-radius:14px;border:2px solid var(--line);background:#fff;padding:0 14px;font:600 1.15rem var(--f)}
+label.champ input:focus{outline:none;border-color:var(--ink)}
+.pin{display:flex;gap:10px;justify-content:center;margin:18px 0 12px}
+.pin span{width:52px;height:62px;border-radius:14px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center}
+.pin span.on::after{content:"";width:16px;height:16px;border-radius:50%;background:var(--ink)}
+.pin span.cur{border-color:var(--ink)}
+.pave{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:0 auto}
+.pave button{height:58px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:1.4rem;font-weight:700}
+.pave button:active,.np button:active,.calc button:active{background:#eee6d6}
+.msg{min-height:1.4em;margin:10px 0;font-weight:700;color:var(--red);text-align:center}
+.liste{display:flex;flex-direction:column;gap:10px}
+.qcmbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:2px solid var(--ink);background:#fff;border-radius:16px;padding:16px}
+.qcmbtn b{font:600 1.15rem var(--fh)}
+.qcmbtn small{color:var(--mut);white-space:nowrap}
+.qcmbtn:disabled{border-color:var(--line);opacity:.7}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.regles{margin:0 0 16px;padding:0;list-style:none}
+.regles li{padding:7px 0 7px 30px;position:relative;border-bottom:1px solid #eee6d6}
+.regles li::before{content:attr(data-i);position:absolute;left:0;top:6px;width:22px;text-align:center}
+.alerte{border-left:5px solid var(--red);background:#fbeeec;padding:10px 12px;border-radius:8px;margin:12px 0;font-weight:600}
+/* ----- Test ----- */
+.entete{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.entete .num{font:600 1.05rem var(--fh);letter-spacing:.03em}
+.entete .titre{color:var(--mut);font-size:.9rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barre{height:6px;border-radius:3px;background:#e7dfcf;overflow:hidden;margin-bottom:14px}
+.barre i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+.enonce{font-size:1.12rem;font-weight:600;margin:0 0 12px}
+.enonce img{display:block;max-width:100%;height:auto;margin:10px 0;border-radius:8px;border:1px solid var(--line);-webkit-user-drag:none}
+.plusieurs{display:inline-block;background:var(--amber);color:#3a2300;font-weight:800;border-radius:10px;padding:6px 12px;margin:0 0 12px;font-size:.95rem}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;margin:0 0 10px;font-size:1.05rem}
+.opt .l{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800}
+.opt.multi .l{border-radius:8px}
+.opt.sel{border-color:var(--ink);background:#f2ecdf}
+.opt.sel .l{background:var(--ink);color:#fff}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vf .opt{justify-content:center;font-weight:800;font-size:1.2rem;padding:20px}
+.vf .opt .l{display:none}
+sup{font-size:.7em}
+.ecranNb{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:62px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:8px 14px;font:700 1.6rem var(--fm);overflow:hidden;white-space:nowrap}
+.ecranNb .ph{font:500 .95rem var(--f);color:var(--mut);margin-right:auto;white-space:normal}
+.ecranNb .u{font:600 1.1rem var(--f);color:var(--mut)}
+.np{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.np button{height:54px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:1.25rem;font-weight:700}
+.np button.op{background:#f2ecdf;font-size:1.05rem}
+.np button.c{color:var(--red)}
+.aide{font-size:.82rem;color:var(--mut);margin:8px 2px 0}
+.actions{display:flex;gap:10px;margin-top:16px;align-items:center}
+.actions .btn{flex:1}
+.calcBtn{flex:none;width:56px;height:56px;border-radius:14px;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center}
+.calcBtn svg{width:26px;height:26px;fill:var(--ink)}
+.rappel{min-height:1.3em;text-align:center;color:var(--red);font-weight:700;margin-top:8px}
+/* ----- Calculatrice ----- */
+.calcPanneau{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--ink);color:#fff;border-radius:18px 18px 0 0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.3);max-width:640px;margin:0 auto}
+.calcPanneau[hidden]{display:none}
+.calcHaut{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calcHaut b{font-family:var(--fh);letter-spacing:.04em}
+.calcHaut button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;width:40px;height:36px;font-size:1.1rem}
+.calcEcran{background:#fff;color:var(--ink);border-radius:10px;padding:6px 10px;text-align:right;font-family:var(--fm)}
+.calcEcran .e{min-height:1.2em;font-size:.9rem;color:var(--mut);word-break:break-all}
+.calcEcran .r{font-size:1.5rem;font-weight:700;min-height:1.3em;overflow-x:auto;white-space:nowrap}
+.calc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.calc button{height:44px;border-radius:9px;border:0;background:#3a4049;color:#fff;font-weight:700;font-size:1.05rem}
+.calc button.n{background:#565e69}
+.calc button.eg{background:var(--teal)}
+.calc button.c{background:var(--red)}
+.calcUtil{margin-top:8px;width:100%;border:0;border-radius:10px;padding:11px;background:var(--amber);color:#3a2300;font-weight:800}
+.calcUtil[hidden]{display:none}
+body.calcOuverte main{padding-bottom:360px}
+/* ----- Filigrane (pseudo + heure) visible sur toute capture d'écran ----- */
+#filigrane{position:fixed;inset:0;z-index:40;pointer-events:none;background-repeat:repeat;opacity:.16}
+body:not(.entest) #filigrane{display:none}
+/* ----- Fin / blocage ----- */
+.note{font:700 4.2rem/1 var(--fh);text-align:center;margin:18px 0 6px}
+.note small{font-size:.45em;color:var(--mut)}
+.bloque{background:var(--red);color:#fff;border-radius:20px;padding:28px 20px;text-align:center}
+.bloque h2{font-size:1.8rem;margin-bottom:10px}
+.bloque p{margin:6px 0}
+.essai{background:var(--amber);color:#3a2300;font-weight:700;text-align:center;padding:8px;border-radius:10px;margin-bottom:12px}
+.corr{border-top:1px solid var(--line);padding:10px 0}
+.corr .v{font-weight:800}
+.chargement{position:fixed;inset:0;z-index:60;background:rgba(250,247,240,.75);display:flex;align-items:center;justify-content:center}
+.chargement[hidden]{display:none}
+.chargement i{width:46px;height:46px;border-radius:50%;border:5px solid #e2d9c6;border-top-color:var(--ink);animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+footer{max-width:640px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:.8rem;text-align:center}
+body.entest footer{display:none}
+body.entest,body.entest *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<nav class="top"><a href="../index.html">← Accueil</a><b>QCM</b></nav>
+<main>
+
+  <!-- 1. Classe -->
+  <section class="ecran" id="eClasse">
+    <h1>QCM en classe</h1>
+    <p class="sous">Choisis ta classe.</p>
+    <div class="grille" id="classes"></div>
+    <p class="msg" id="msgClasse"></p>
+  </section>
+
+  <!-- 2. Pseudo + code -->
+  <section class="ecran" id="eId" hidden>
+    <button class="retour" data-retour="eClasse">← Changer de classe</button>
+    <h2 id="idClasse"></h2>
+    <label class="champ"><span>TON PSEUDO</span><input id="pseudo" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"></label>
+    <p class="sous" style="margin:16px 0 0;text-align:center">Ton code à 4 chiffres</p>
+    <div class="pin" id="pin"><span></span><span></span><span></span><span></span></div>
+    <div class="pave" id="pave"></div>
+    <p class="msg" id="msgId"></p>
+  </section>
+
+  <!-- 3. Choix du QCM -->
+  <section class="ecran" id="eChoix" hidden>
+    <button class="retour" data-retour="eId">← Changer de pseudo</button>
+    <h2 id="bonjour"></h2>
+    <div class="liste" id="qcms"></div>
+    <p class="msg" id="msgChoix"></p>
+    <button class="btn sec" id="actualiser" style="margin-top:14px">Actualiser la liste</button>
+  </section>
+
+  <!-- 4. Consignes -->
+  <section class="ecran" id="eConsignes" hidden>
+    <button class="retour" data-retour="eChoix">← Retour</button>
+    <div class="carte">
+      <h2 id="cTitre"></h2>
+      <ul class="regles">
+        <li data-i="📝" id="cNb"></li>
+        <li data-i="✔">Bonne réponse : 1 point. Mauvaise réponse ou pas de réponse : 0 point.</li>
+        <li data-i="½">Questions à plusieurs réponses : 0,5 point si tu en trouves une partie sans cocher de mauvaise réponse.</li>
+        <li data-i="➡">Une question à la fois, pas de retour en arrière.</li>
+        <li data-i="🔒"><b>Ne quitte pas cette page</b> : changer d’application, d’onglet, sortir du plein écran ou partager l’écran <b>bloque ton test</b>.</li>
+      </ul>
+      <div class="alerte" id="cSplit" hidden>Ferme l’écran partagé ou la fenêtre flottante : le navigateur doit occuper tout l’écran.</div>
+      <button class="btn ok" id="commencer">Passer en plein écran et commencer</button>
+      <p class="msg" id="msgConsignes"></p>
+    </div>
+  </section>
+
+  <!-- 5. Test -->
+  <section class="ecran" id="eTest" hidden>
+    <div class="essai" id="bandeauEssai" hidden>Mode essai (professeur) : rien n’est enregistré, aucune surveillance.</div>
+    <div class="entete"><span class="num" id="tNum"></span><span class="titre" id="tTitre"></span></div>
+    <div class="barre"><i id="tBarre"></i></div>
+    <div class="carte" id="tCarte"></div>
+    <div class="actions">
+      <button class="calcBtn" id="calcBtn" aria-label="Calculatrice" title="Calculatrice"><svg viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v4h10V4H7zm1 6.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM8 14.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM8 18.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></button>
+      <button class="btn" id="suivant">Question suivante</button>
+    </div>
+    <p class="rappel" id="rappel"></p>
+  </section>
+
+  <!-- 6. Fin -->
+  <section class="ecran" id="eFin" hidden>
+    <div class="carte" style="text-align:center">
+      <h2 id="fTitre"></h2>
+      <p class="sous" id="fQui"></p>
+      <div class="note" id="fNote"></div>
+      <p id="fEtat" class="sous"></p>
+    </div>
+    <div id="fCorrection"></div>
+  </section>
+
+  <!-- 7. Bloqué -->
+  <section class="ecran" id="eBloque" hidden>
+    <div class="bloque">
+      <h2>⛔ Test bloqué</h2>
+      <p id="bMotif"></p>
+      <p style="margin-top:16px;font-weight:800;font-size:1.15rem">Appelle ton professeur.</p>
+    </div>
+  </section>
+
+</main>
+<footer>Conçu par Mme Boudier (à l’aide d’une IA, soyons réalistes).</footer>
+
+<div class="calcPanneau" id="calc" hidden>
+  <div class="calcHaut"><b>Calculatrice</b><button id="calcFermer" aria-label="Fermer la calculatrice">✕</button></div>
+  <div class="calcEcran"><div class="e" id="calcE">&nbsp;</div><div class="r" id="calcR">0</div></div>
+  <div class="calc" id="calcTouches"></div>
+  <button class="calcUtil" id="calcUtil" hidden>Utiliser ce résultat comme réponse</button>
+</div>
+<div id="filigrane" aria-hidden="true"></div>
+<div class="chargement" id="charge" hidden><i></i></div>
+
+<script>
+'use strict';
+const API = window.QCM_API || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Mise en forme légère des énoncés : x^2 · 10^-3 · x^{n+1} · H_{2}O · retour à la ligne
+function fmt(s) {
+  return esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(-?\d+(?:[.,]\d+)?)/g, '<sup>$1</sup>')
+    .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\r?\n/g, '<br>').replace(/ ([?!:;%»])/g, '\u00a0$1');
+}
+function montrer(id) {
+  document.querySelectorAll('.ecran').forEach(e => { e.hidden = e.id !== id; });
+  window.scrollTo(0, 0);
+}
+const charge = on => { $('charge').hidden = !on; };
+
+/* ---------- Échanges avec le script Google ---------- */
+async function appel(action, data, essais) {
+  essais = essais || 2;
+  for (let k = 0; k < essais; k++) {
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, data || {})), redirect: 'follow' });
+      return await r.json();
+    } catch (e) { if (k + 1 < essais) await new Promise(r => setTimeout(r, 1200)); }
+  }
+  return { ok: false, reseau: true, err: 'Pas de connexion internet. Vérifie ton réseau et réessaie.' };
+}
+// File d'attente pour les envois « au fil de l'eau » (réponses, événements) : rien ne se perd si le réseau coupe
+let FILE = []; try { FILE = JSON.parse(localStorage.getItem('qcm_file') || '[]'); } catch (e) {}
+let fileEnCours = false;
+function enFile(action, data) { FILE.push(Object.assign({ action }, data)); sauverFile(); viderFile(); }
+function sauverFile() { try { localStorage.setItem('qcm_file', JSON.stringify(FILE)); } catch (e) {} }
+async function viderFile() {
+  if (fileEnCours || !FILE.length) return;
+  fileEnCours = true;
+  while (FILE.length) {
+    const m = FILE[0];
+    const o = await appel(m.action, m, 1);
+    if (o.reseau) break;
+    FILE.shift(); sauverFile();
+  }
+  fileEnCours = false;
+}
+setInterval(viderFile, 5000);
+// Envoi qui doit partir même si la page se ferme (blocage)
+function envoiUrgent(action, data) {
+  try { fetch(API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, data)) }).catch(() => enFile(action, data)); }
+  catch (e) { enFile(action, data); }
+}
+
+/* ---------- État ---------- */
+const E = { classe: '', pseudo: '', code: '', qcm: null, id: '', titre: '', Q: [], R: [], i: 0, calc: true, essai: false, mdp: '', fini: false };
+const appareil = (() => {
+  const ua = navigator.userAgent || '';
+  const type = Math.min(screen.width, screen.height) < 600 && /Mobi|Android|iPhone/i.test(ua) ? 'téléphone' : /iPad|Tablet|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'tablette' : 'ordinateur';
+  const nav = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'navigateur';
+  const os = /iPhone|iPad|Mac/.test(ua) ? 'Apple' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : '';
+  return [type, nav, os].filter(Boolean).join(' · ');
+})();
+
+/* ---------- 1. Classe ---------- */
+async function chargerClasses() {
+  if (!/^https:\/\//.test(API) && !/^\//.test(API)) { $('msgClasse').textContent = 'Le QCM n’est pas encore configuré (config.js).'; return; }
+  charge(true);
+  const o = await appel('accueil');
+  charge(false);
+  if (!o.ok) { $('msgClasse').textContent = o.err || 'Erreur'; return; }
+  $('classes').innerHTML = o.classes.map(c => `<button class="tuile" data-c="${esc(c)}">${esc(c)}</button>`).join('') || '<p class="sous">Aucune classe pour le moment.</p>';
+}
+$('classes').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  E.classe = b.dataset.c; $('idClasse').textContent = E.classe;
+  E.code = ''; dessinerPin(); $('msgId').textContent = '';
+  try { $('pseudo').value = localStorage.getItem('qcm_pseudo|' + E.classe) || ''; } catch (x) {}
+  montrer('eId');
+  if (!$('pseudo').value) setTimeout(() => $('pseudo').focus(), 50);
+};
+document.querySelectorAll('[data-retour]').forEach(b => b.onclick = () => montrer(b.dataset.retour));
+
+/* ---------- 2. Pseudo + code ---------- */
+$('pave').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k ? `<button data-k="${k}" ${k === '⌫' ? 'aria-label="Effacer"' : ''}>${k}</button>` : '<span></span>').join('');
+function dessinerPin() { $('pin').querySelectorAll('span').forEach((s, i) => { s.className = i < E.code.length ? 'on' : i === E.code.length ? 'cur' : ''; }); }
+$('pave').onclick = e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  $('msgId').textContent = '';
+  if (b.dataset.k === '⌫') E.code = E.code.slice(0, -1);
+  else if (E.code.length < 4) E.code += b.dataset.k;
+  dessinerPin();
+  if (E.code.length === 4) connexion();
+};
+$('pseudo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('pseudo').blur(); } });
+async function connexion() {
+  E.pseudo = $('pseudo').value.trim();
+  if (!E.pseudo) { $('msgId').textContent = 'Écris ton pseudo.'; E.code = ''; dessinerPin(); return; }
+  charge(true);
+  const o = await appel('connexion', { classe: E.classe, pseudo: E.pseudo, code: E.code });
+  charge(false);
+  if (!o.ok) { $('msgId').textContent = o.err; E.code = ''; dessinerPin(); return; }
+  E.pseudo = o.pseudo;
+  try { localStorage.setItem('qcm_pseudo|' + E.classe, E.pseudo); } catch (x) {}
+  afficherQcms(o.qcms);
+}
+function afficherQcms(l) {
+  $('bonjour').textContent = 'Bonjour ' + E.pseudo + ' !';
+  $('msgChoix').textContent = '';
+  $('qcms').innerHTML = l.length ? l.map(q => `<button class="qcmbtn" data-q="${esc(q.id)}" ${q.etat !== 'ok' ? 'disabled' : ''}><b>${esc(q.titre)}</b><small>${q.etat === 'bloque' ? '⛔ bloqué' : q.etat === 'fini' ? '✓ déjà fait' : q.n + ' questions'}</small></button>`).join('')
+    : '<p class="sous">Aucun QCM ouvert pour l’instant. Attends le signal de ton professeur puis appuie sur « Actualiser ».</p>';
+  E.liste = l;
+  montrer('eChoix');
+}
+$('actualiser').onclick = () => { E.code && E.code.length === 4 ? connexion() : montrer('eId'); };
+$('qcms').onclick = e => {
+  const b = e.target.closest('[data-q]'); if (!b || b.disabled) return;
+  E.qcm = E.liste.find(q => q.id === b.dataset.q);
+  $('cTitre').textContent = E.qcm.titre;
+  $('cNb').textContent = E.qcm.n + ' questions tirées au hasard.';
+  $('msgConsignes').textContent = '';
+  majSplit();
+  montrer('eConsignes');
+};
+
+/* ---------- 4. Commencer ---------- */
+const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const enPleinEcran = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const TACTILE = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+function ecranPartage() {
+  const ow = window.outerWidth, oh = window.outerHeight, sw = screen.width, sh = screen.height;
+  if (!TACTILE() || !ow || !oh || !sw || !sh) return false;
+  const big = Math.max(ow, oh) / Math.max(sw, sh), small = Math.min(ow, oh) / Math.min(sw, sh);
+  return big < 0.8 || small < 0.8;
+}
+function majSplit() { const p = ecranPartage(); $('cSplit').hidden = !p; $('commencer').disabled = p; }
+window.addEventListener('resize', () => { if (!$('eConsignes').hidden) majSplit(); });
+
+async function pleinEcran() {
+  if (!FS_OK) return false;
+  try {
+    const el = document.documentElement;
+    await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen());
+    await new Promise(r => setTimeout(r, 400));
+    return enPleinEcran();
+  } catch (e) { return false; }
+}
+$('commencer').onclick = async () => {
+  if (ecranPartage()) { majSplit(); return; }
+  $('commencer').disabled = true;
+  const fs = await pleinEcran();
+  charge(true);
+  const o = await appel('debut', { classe: E.classe, pseudo: E.pseudo, code: E.code, qcm: E.qcm.id, appareil });
+  charge(false);
+  $('commencer').disabled = false;
+  if (!o.ok) {
+    if (enPleinEcran()) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+    if (o.bloque) { $('bMotif').textContent = o.err; montrer('eBloque'); return; }
+    $('msgConsignes').textContent = o.err; return;
+  }
+  lancer(o, fs);
+};
+
+function lancer(o, fs) {
+  Object.assign(E, { id: o.id, titre: o.titre, Q: o.questions, R: o.questions.map(() => null), i: 0, calc: o.calc !== false, fini: false });
+  $('tTitre').textContent = o.titre;
+  $('calcBtn').hidden = !E.calc;
+  document.body.classList.add('entest');
+  poserFiligrane();
+  if (!E.essai) {
+    try { localStorage.setItem('qcm_encours', JSON.stringify({ id: E.id, t: Date.now() })); } catch (e) {}
+    S.pleinEcranVoulu = fs;
+    if (!FS_OK) enFile('evenement', { id: E.id, type: 'Plein écran impossible sur cet appareil', detail: appareil, gravite: 'info' });
+    else if (!fs) enFile('evenement', { id: E.id, type: 'Plein écran refusé par le navigateur', detail: appareil, gravite: 'suspect' });
+    gardeEveil();
+    setTimeout(() => { S.arme = true; }, 600);
+  }
+  afficherQuestion();
+  montrer('eTest');
+}
+
+
+// Filigrane : pseudo, classe, date et heure répétés en fond, pour qu'une capture d'écran qui circule montre d'où elle vient
+function poserFiligrane() {
+  const d = new Date();
+  const quand = d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const txt = (E.essai ? 'Professeur (essai)' : E.pseudo + ' · ' + E.classe) + ' · ' + quand;
+  const x = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="150" y="95" text-anchor="middle" transform="rotate(-24 150 85)" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#1f2328">${x(txt)}</text></svg>`;
+  $('filigrane').style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+}
+
+/* ---------- 5. Questions ---------- */
+let avertiVide = false;
+function afficherQuestion() {
+  const q = E.Q[E.i], n = E.Q.length;
+  $('tNum').textContent = 'Question ' + (E.i + 1) + ' / ' + n;
+  $('tBarre').style.width = ((E.i + 1) / n * 100) + '%';
+  $('suivant').textContent = E.i === n - 1 ? 'Terminer le QCM' : 'Question suivante';
+  $('rappel').textContent = '';
+  avertiVide = false;
+  let h = `<p class="enonce">${fmt(q.t)}${q.img ? `<img src="${esc(q.img)}" alt="Illustration de la question ${E.i + 1}" draggable="false">` : ''}</p>`;
+  if (q.type === 'MULTI') h += '<div class="plusieurs">⚠ Attention : plusieurs réponses possibles</div>';
+  if (q.type === 'NOMBRE') {
+    h += `<div class="ecranNb" id="nbAff"></div><div class="np" id="np">${TOUCHES_NB.map(k => `<button data-n="${k[0]}" class="${k[1] || ''}">${k[2] || k[0]}</button>`).join('')}</div>
+      <p class="aide">Fraction : 3 / 4 · Décimal : 0,75 · Puissance de 10 : 2,5 puis ×10ⁿ puis l’exposant.</p>`;
+  } else {
+    const multi = q.type === 'MULTI';
+    const opts = q.o.map((o, j) => `<button class="opt${multi ? ' multi' : ''}" data-o="${j}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="false"><span class="l">${q.type === 'VF' ? '' : 'ABCDE'[j]}</span><span>${fmt(o)}</span></button>`).join('');
+    h += q.type === 'VF' ? `<div class="vf">${opts}</div>` : opts;
+  }
+  $('tCarte').innerHTML = h;
+  if (q.type === 'NOMBRE') afficherNb(); else majOptions();
+  fermerCalc();
+  calcRaz();
+}
+function majOptions() {
+  const sel = E.R[E.i] || [];
+  $('tCarte').querySelectorAll('[data-o]').forEach(b => { const on = sel.includes(+b.dataset.o); b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); });
+}
+$('tCarte').addEventListener('click', e => {
+  const b = e.target.closest('[data-o]');
+  if (b) {
+    const q = E.Q[E.i], j = +b.dataset.o;
+    let sel = (E.R[E.i] || []).slice();
+    if (q.type === 'MULTI') sel = sel.includes(j) ? sel.filter(x => x !== j) : sel.concat(j).sort((x, y) => x - y);
+    else sel = [j];
+    E.R[E.i] = sel.length ? sel : null;
+    majOptions(); $('rappel').textContent = ''; avertiVide = false;
+    return;
+  }
+  const k = e.target.closest('[data-n]');
+  if (k) { toucheNb(k.dataset.n); $('rappel').textContent = ''; avertiVide = false; }
+});
+
+/* Pavé des réponses numériques. Valeur interne : « -3/4 », « 2,5E-3 », « 12,5 » */
+const TOUCHES_NB = [['7'], ['8'], ['9'], ['⌫', 'op'], ['4'], ['5'], ['6'], ['/', 'op', 'fraction /'], ['1'], ['2'], ['3'], ['±', 'op', '(−)'], ['0'], [',', 'op'], ['E', 'op', '×10ⁿ'], ['C', 'c']];
+function toucheNb(k) {
+  let v = E.R[E.i] || '';
+  const iE = v.indexOf('E'), iF = v.indexOf('/');
+  const partie = iE >= 0 ? v.slice(iE + 1) : iF >= 0 ? v.slice(iF + 1) : v;   // nombre en cours de saisie
+  if (k === 'C') v = '';
+  else if (k === '⌫') v = v.slice(0, -1);
+  else if (/^\d$/.test(k)) { if (v.replace(/\D/g, '').length < 14) v += k; }
+  else if (k === ',') { if (iE < 0 && !partie.includes(',')) v += /\d$/.test(v) ? ',' : '0,'; }
+  else if (k === '/') { if (iE < 0 && iF < 0 && /\d$/.test(v)) v += '/'; }
+  else if (k === 'E') { if (iE < 0 && iF < 0 && /\d$/.test(v)) v += 'E'; }
+  else if (k === '±') {
+    const debut = iE >= 0 ? iE + 1 : iF >= 0 ? iF + 1 : 0;
+    v = v[debut] === '-' ? v.slice(0, debut) + v.slice(debut + 1) : v.slice(0, debut) + '-' + v.slice(debut);
+  }
+  E.R[E.i] = v || null;
+  afficherNb();
+}
+function joliNb(v) {
+  if (!v) return '';
+  const m = v.indexOf('E');
+  let h = '';
+  const base = (m >= 0 ? v.slice(0, m) : v).replace(/-/g, '−').replace('/', ' / ');
+  h = esc(base);
+  if (m >= 0) { const ex = v.slice(m + 1).replace('-', '−'); h += ' × 10<sup>' + (ex && ex !== '−' ? esc(ex) : esc(ex) + '□') + '</sup>'; }
+  return h;
+}
+function afficherNb() {
+  const q = E.Q[E.i], v = E.R[E.i] || '';
+  $('nbAff').innerHTML = (v ? joliNb(v) : '<span class="ph">Touche les chiffres ci-dessous</span>') + (q.u ? ` <span class="u">${esc(q.u)}</span>` : '');
+}
+function reponseIncomplete(q, r) {
+  if (q.type !== 'NOMBRE' || !r) return false;
+  return /[,\/E\-]$/.test(r);
+}
+
+$('suivant').onclick = () => {
+  const q = E.Q[E.i], r = E.R[E.i];
+  if (reponseIncomplete(q, r)) { $('rappel').textContent = 'Ta réponse n’est pas terminée.'; return; }
+  if ((r == null || r === '' || (Array.isArray(r) && !r.length)) && !avertiVide) {
+    avertiVide = true; $('rappel').textContent = 'Tu n’as pas répondu. Appuie encore pour passer quand même.'; return;
+  }
+  if (!E.essai) enFile('reponse', { id: E.id, i: E.i, r });
+  if (E.i < E.Q.length - 1) { E.i++; afficherQuestion(); window.scrollTo(0, 0); }
+  else terminer();
+};
+
+async function terminer() {
+  S.arme = false; E.fini = true;
+  fermerCalc();
+  $('suivant').disabled = true;
+  charge(true);
+  let o;
+  for (let k = 0; k < 20; k++) {
+    o = await appel('fin', { id: E.id, reponses: E.R }, 1);
+    if (!o.reseau) break;
+    $('rappel').textContent = 'Connexion perdue : ne ferme pas la page, nouvel essai en cours…';
+    await new Promise(r => setTimeout(r, 4000));
+  }
+  charge(false);
+  $('suivant').disabled = false;
+  try { localStorage.removeItem('qcm_encours'); } catch (e) {}
+  libererEveil();
+  if (enPleinEcran()) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+  document.body.classList.remove('entest');
+  if (o.bloque) { $('bMotif').textContent = o.err; montrer('eBloque'); return; }
+  if (!o.ok) { $('rappel').textContent = (o.err || 'Erreur') + ' — montre cet écran à ton professeur.'; return; }
+  $('fTitre').textContent = E.titre;
+  $('fQui').textContent = E.essai ? 'Essai du professeur' : E.pseudo + ' · ' + E.classe;
+  $('fNote').innerHTML = String(o.points).replace('.', ',') + ' <small>/ ' + o.sur + '</small>';
+  $('fEtat').textContent = E.essai ? 'Rien n’a été enregistré.' : 'Ta copie est enregistrée. Tu peux ranger ton téléphone.';
+  $('fCorrection').innerHTML = o.correction ? '<div class="carte" style="margin-top:14px"><h2>Correction (essai)</h2>' + o.correction.map((c, i) => {
+    const bonne = c.o ? c.a.map(j => (c.type === 'VF' ? '' : 'ABCDE'[j] + ' : ') + fmt(c.o[j])).join(' · ') : fmt(c.n) + (c.u ? ' ' + esc(c.u) : '');
+    const donnee = c.r == null ? 'pas de réponse' : c.o ? c.r.map(j => c.type === 'VF' ? c.o[j] : 'ABCDE'[j]).join(', ') : esc(c.r);
+    return `<div class="corr"><b>${i + 1}.</b> ${fmt(c.t)}<br>Donnée : ${donnee} · Attendue : <span class="v">${bonne}</span> → ${String(c.pts).replace('.', ',')} pt${c.e ? '<br><i>' + fmt(c.e) + '</i>' : ''}</div>`;
+  }).join('') + '</div>' : '';
+  montrer('eFin');
+}
+
+/* ---------- Surveillance ---------- */
+const S = { arme: false, pleinEcranVoulu: false, sansFocus: 0, bloque: false };
+function bloquer(motif) {
+  if (!S.arme || S.bloque || E.essai || E.fini) return;
+  S.arme = false; S.bloque = true;
+  envoiUrgent('alarme', { id: E.id, motif, reponses: E.R });
+  try { localStorage.removeItem('qcm_encours'); } catch (e) {}
+  fermerCalc();
+  document.body.classList.remove('entest');
+  $('tCarte').innerHTML = '';
+  $('bMotif').textContent = motif;
+  montrer('eBloque');
+  libererEveil();
+  sirene();
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+}
+function signaler(type, detail) { if (S.arme && !E.essai) enFile('evenement', { id: E.id, type, detail: detail || '', gravite: 'suspect' }); }
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) bloquer('Changement d’application ou d’onglet, ou écran éteint pendant le test'); });
+window.addEventListener('pagehide', () => bloquer('Page fermée ou rechargée pendant le test'));
+const finPleinEcran = () => { if (!enPleinEcran() && S.pleinEcranVoulu) bloquer('Sortie du plein écran'); };
+document.addEventListener('fullscreenchange', finPleinEcran);
+document.addEventListener('webkitfullscreenchange', finPleinEcran);
+// Perte de focus (notification, fenêtre flottante, autre fenêtre) : tolérée brièvement mais notée
+setInterval(() => {
+  if (!S.arme) { S.sansFocus = 0; return; }
+  if (ecranPartage()) { bloquer('Écran partagé ou fenêtre flottante pendant le test'); return; }
+  if (document.hasFocus()) {
+    if (S.sansFocus) { const d = (Date.now() - S.sansFocus) / 1000; if (d >= 0.3) signaler('Perte de focus courte', d.toFixed(1).replace('.', ',') + ' s'); S.sansFocus = 0; }
+    return;
+  }
+  if (!S.sansFocus) S.sansFocus = Date.now();
+  else if (Date.now() - S.sansFocus > (TACTILE() ? 1500 : 800)) bloquer('Sortie de la page (autre fenêtre ou application)');
+}, 250);
+// Copier, coller, clic droit, sélection, impression, outils développeur : bloqués pendant le test
+['copy', 'cut', 'paste', 'contextmenu', 'selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => {
+  if (document.body.classList.contains('entest')) { e.preventDefault(); if (t === 'copy' || t === 'paste') signaler('Tentative de copier-coller'); }
+}, true));
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('entest')) return;
+  const c = e.ctrlKey || e.metaKey;
+  if (e.key === 'F12' || (c && e.shiftKey && /^[ijck]$/i.test(e.key)) || (c && /^[uspcvx]$/i.test(e.key))) { e.preventDefault(); signaler('Raccourci clavier interdit', e.key); }
+}, true);
+// Écran maintenu allumé (sinon la mise en veille bloquerait le test)
+let verrou = null;
+async function gardeEveil() { try { if ('wakeLock' in navigator && !verrou) { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => { verrou = null; }); } } catch (e) {} }
+function libererEveil() { try { verrou && verrou.release(); } catch (e) {} verrou = null; }
+document.addEventListener('pointerdown', () => { if (S.arme) gardeEveil(); }, true);
+function sirene() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.type = 'sawtooth'; const t = c.currentTime;
+    for (let k = 0; k < 6; k++) { o.frequency.setValueAtTime(800, t + k * 0.5); o.frequency.setValueAtTime(1150, t + k * 0.5 + 0.25); }
+    g.gain.value = 0.25; o.connect(g); g.connect(c.destination); o.start(); o.stop(t + 3);
+  } catch (e) {}
+}
+
+/* ---------- Calculatrice ---------- */
+const CT = [['7', 'n'], ['8', 'n'], ['9', 'n'], ['÷'], ['('], [')'], ['4', 'n'], ['5', 'n'], ['6', 'n'], ['×'], ['x²'], ['√'], ['1', 'n'], ['2', 'n'], ['3', 'n'], ['−'], ['^'], ['π'],
+  ['0', 'n'], [',', 'n'], ['×10ⁿ'], ['+'], ['⌫'], ['C', 'c'], ['Ans'], ['=', 'eg']];
+$('calcTouches').innerHTML = CT.map(k => `<button data-c="${k[0]}" class="${k[1] || ''}"${k[0] === '=' ? ' style="grid-column:span 5"' : ''}>${k[0]}</button>`).join('');
+const C = { expr: '', res: null, ans: 0, fini: false };
+function calcRaz() { C.expr = ''; C.res = null; C.fini = false; majCalc(); }
+function majCalc() {
+  $('calcE').innerHTML = C.fini ? esc(C.expr) + ' =' : '&nbsp;';
+  $('calcR').textContent = C.fini ? (C.res === null ? 'Erreur' : nbTexte(C.res)) : (C.expr || '0');
+  $('calcR').scrollLeft = 1e6;
+  $('calcUtil').hidden = !(C.fini && C.res !== null && E.Q[E.i] && E.Q[E.i].type === 'NOMBRE');
+}
+function nbTexte(x) {
+  const v = Number(x.toPrecision(10));
+  if (v !== 0 && (Math.abs(v) >= 1e10 || Math.abs(v) < 1e-6)) return v.toExponential().replace('e+', 'E').replace('e', 'E').replace('.', ',');
+  return String(v).replace('.', ',');
+}
+$('calcTouches').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const k = b.dataset.c;
+  if (k === '=') { if (!C.expr) return; try { C.res = calculer(C.expr, C.ans); C.ans = C.res; } catch (x) { C.res = null; } C.fini = true; majCalc(); return; }
+  if (k === 'C') { calcRaz(); return; }
+  if (k === '⌫') { if (C.fini) { C.fini = false; } C.expr = C.expr.replace(/(√\(|Ans|×10\^|.)$/, ''); majCalc(); return; }
+  const ajout = { 'x²': '^2', '√': '√(', '×10ⁿ': '×10^', 'Ans': 'Ans' }[k] || k;
+  if (C.fini) { C.expr = /^[+−×÷^]/.test(ajout) || k === 'x²' ? 'Ans' : ''; C.fini = false; }
+  C.expr += ajout; majCalc();
+};
+// Calcul sans eval : + − × ÷ ^ √ π ( ), multiplication implicite, parenthèses fermées automatiquement
+function calculer(src, ans) {
+  const t = []; let i = 0;
+  while (i < src.length) {
+    const r = src.slice(i);
+    let m = /^\d+(?:,\d*)?|^,\d+/.exec(r);
+    if (m) { t.push({ k: 'n', v: Number(m[0].replace(',', '.')) }); i += m[0].length; continue; }
+    if (r.startsWith('Ans')) { t.push({ k: 'n', v: ans }); i += 3; continue; }
+    if (r[0] === 'π') { t.push({ k: 'n', v: Math.PI }); i++; continue; }
+    if (r[0] === '√') { t.push({ k: 'f' }); i++; continue; }
+    if ('+−×÷^()'.includes(r[0])) { t.push({ k: r[0] }); i++; continue; }
+    throw new Error('syntaxe');
+  }
+  let ouv = 0; t.forEach(x => { if (x.k === '(') ouv++; if (x.k === ')') ouv--; }); while (ouv-- > 0) t.push({ k: ')' });
+  let p = 0;
+  const vu = k => t[p] && t[p].k === k;
+  const debutFacteur = () => t[p] && (t[p].k === 'n' || t[p].k === 'f' || t[p].k === '(');
+  const expr = () => { let v = terme(); while (vu('+') || vu('−')) { const o = t[p++].k, w = terme(); v = o === '+' ? v + w : v - w; } return v; };
+  const terme = () => { let v = signe(); for (;;) { if (vu('×') || vu('÷')) { const o = t[p++].k, w = signe(); if (o === '÷' && w === 0) throw new Error('div0'); v = o === '×' ? v * w : v / w; } else if (debutFacteur()) v *= signe(); else break; } return v; };
+  const signe = () => { if (vu('−')) { p++; return -signe(); } if (vu('+')) { p++; return signe(); } return puiss(); };
+  const puiss = () => { const b = prim(); if (vu('^')) { p++; return Math.pow(b, signe()); } return b; };
+  const prim = () => {
+    const x = t[p]; if (!x) throw new Error('fin');
+    if (x.k === 'n') { p++; return x.v; }
+    if (x.k === '(') { p++; const v = expr(); if (!vu(')')) throw new Error('par'); p++; return v; }
+    if (x.k === 'f') { p++; const v = vu('(') ? prim() : puiss(); if (v < 0) throw new Error('racine'); return Math.sqrt(v); }
+    throw new Error('syntaxe');
+  };
+  const v = expr();
+  if (p < t.length || !isFinite(v)) throw new Error('syntaxe');
+  return v;
+}
+function ouvrirCalc() { $('calc').hidden = false; document.body.classList.add('calcOuverte'); majCalc(); }
+function fermerCalc() { $('calc').hidden = true; document.body.classList.remove('calcOuverte'); }
+$('calcBtn').onclick = () => { $('calc').hidden ? ouvrirCalc() : fermerCalc(); };
+$('calcFermer').onclick = fermerCalc;
+$('calcUtil').onclick = () => {
+  if (C.res === null) return;
+  const v = Number(C.res.toPrecision(10));
+  let s;
+  if (v !== 0 && (Math.abs(v) >= 1e10 || Math.abs(v) < 1e-6)) { const [m, ex] = v.toExponential().split('e'); s = m.replace('.', ',') + 'E' + Number(ex); }
+  else s = String(v).replace('.', ',');
+  E.R[E.i] = s; afficherNb(); fermerCalc();
+};
+
+/* ---------- Démarrage ---------- */
+(async function demarrer() {
+  // Page rechargée ou rouverte pendant un test : signalé (le test est bloqué)
+  try {
+    const enc = JSON.parse(localStorage.getItem('qcm_encours') || 'null');
+    if (enc && enc.id) { enFile('alarme', { id: enc.id, motif: 'Page rechargée ou rouverte pendant le test' }); localStorage.removeItem('qcm_encours'); }
+  } catch (e) {}
+  viderFile();
+  // Essai du professeur (ouvert depuis le tableau de bord)
+  const m = /^#essai=(.+)$/.exec(location.hash);
+  if (m) {
+    history.replaceState(null, '', location.pathname);
+    let k = null; try { k = JSON.parse(localStorage.getItem('qcm_essai') || 'null'); localStorage.removeItem('qcm_essai'); } catch (e) {}
+    if (k && k.mdp && Date.now() - k.t < 60000) {
+      E.essai = true; E.mdp = k.mdp;
+      $('bandeauEssai').hidden = false;
+      charge(true);
+      const o = await appel('debut', { essai: true, mdp: k.mdp, qcm: decodeURIComponent(m[1]) });
+      charge(false);
+      if (o.ok) { lancer(o, false); return; }
+      $('msgClasse').textContent = o.err;
+    }
+  }
+  montrer('eClasse');
+  chargerClasses();
+})();
+</script>
+</body>
+</html>
