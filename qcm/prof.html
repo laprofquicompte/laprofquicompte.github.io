@@ -69,6 +69,13 @@ tr.alerte td{background:#fbeeec}
 .login input[type=password]{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:1.05rem;margin-bottom:10px}
 .login .b{width:100%;padding:12px}
 .vide{color:var(--mut);padding:20px;text-align:center}
+.choixCl{position:relative;flex:1}
+.choixCl summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 30px 6px 10px;background:#fff;font-weight:600;position:relative}
+.choixCl summary::after{content:"▾";position:absolute;right:10px;top:5px}
+.choixCl summary::-webkit-details-marker{display:none}
+.choixCl>div{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.choixCl>div label{display:flex;gap:6px;align-items:center}
+.choixCl>div .info{grid-column:1/-1;margin:4px 0 0}
 @media (max-width:700px){th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}}
 </style>
 <script src="config.js"></script>
@@ -180,12 +187,17 @@ function remplirSelect(sel, items, tous) {
 function rendre() {
   rendreQcm();
   const qs = D.qcms.map(q => [q.id, q.titre]);
-  const cls = [...new Set(D.eleves.map(e => e.classe).concat(D.copies.map(c => c.classe)))].sort().map(c => [c, c]);
+  const cls = toutesClasses().map(c => [c, c]);
   remplirSelect($('fQcm'), qs); remplirSelect($('fClasse'), cls, 'Toutes les classes');
   remplirSelect($('sQcm'), qs, 'Tous les QCM'); remplirSelect($('sClasse'), cls, 'Toutes les classes');
   rendreRes(); rendreSus();
 }
 
+function toutesClasses() {
+  const l = (D.classes || []).slice();
+  D.eleves.map(e => e.classe).concat(D.copies.map(c => c.classe)).forEach(c => { if (c && !l.includes(c)) l.push(c); });
+  return l;
+}
 /* ---------- Vue QCM ---------- */
 function rendreQcm() {
   $('cartes').innerHTML = D.qcms.map((q, i) => `<div class="carte" data-i="${i}">
@@ -194,8 +206,10 @@ function rendreQcm() {
     <div class="ligne"><label>Questions tirées <input type="number" min="1" max="200" value="${q.n}" data-a="n"></label>
       <label>Tentatives max <input type="number" min="1" max="20" value="${q.tentatives}" data-a="tentatives"></label></div>
     <div class="ligne"><label><input type="checkbox" ${q.calc ? 'checked' : ''} data-a="calc"> Calculatrice</label></div>
-    <div class="ligne"><label style="flex:1">Classes <input type="text" value="${esc(q.classes)}" placeholder="toutes" data-a="classes"></label></div>
-    <div class="btns"><button class="b" data-a="verifier">Vérifier</button><button class="b" data-a="essai">Essayer ↗</button><button class="b" data-a="papier">Version papier</button></div>
+    <div class="ligne"><span>Classes</span><details class="choixCl"><summary>${esc(q.classes || 'Toutes les classes')}</summary><div>
+      ${toutesClasses().map(c => `<label><input type="checkbox" data-cl="${esc(c)}" ${q.classes.split(',').map(s => s.trim()).includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('')}
+      <p class="info">Aucune case cochée = toutes les classes.</p></div></details></div>
+    <div class="btns"><button class="b" data-a="verifier">Vérifier</button><button class="b" data-a="corrige">Corrigé complet</button><button class="b" data-a="essai">Essayer ↗</button><button class="b" data-a="papier">Version papier</button></div>
     <div class="info" data-zone></div></div>`).join('') || '<p class="vide">Aucun QCM : ajoute une ligne dans l’onglet QCM du Google Sheet (ou menu QCM → Nouvelle banque).</p>';
 }
 $('cartes').addEventListener('click', async e => {
@@ -212,6 +226,15 @@ $('cartes').addEventListener('click', async e => {
     const types = Object.entries(o.parType).map(([t, n]) => n + ' ' + t).join(', ');
     zone.innerHTML = `<p class="${o.erreurs.length ? 'err' : 'ok'}">${o.nb} question(s) valable(s) (${esc(types)}). ${o.erreurs.length ? o.erreurs.length + ' ligne(s) à corriger :' : 'Aucune erreur.'}</p>` +
       o.erreurs.map(x => `<div>Ligne ${x.ligne} : ${esc(x.msg)}</div>`).join('');
+  } else if (b.dataset.a === 'corrige') {
+    const w = fenetreImpression('Corrigé complet');
+    const o = await appel('prof_banque', { qcm: q.id });
+    if (!o.ok) { w.document.body.innerHTML = '<p>' + esc(o.err) + '</p>'; return; }
+    const tri = {}; o.questions.forEach(x => { tri[x.type] = (tri[x.type] || 0) + 1; });
+    const err = o.erreurs.length ? `<div class="q"><b>Lignes ignorées (à corriger dans le Sheet) :</b>${o.erreurs.map(x => `<div class="o">Ligne ${x.ligne} : ${esc(x.msg)}</div>`).join('')}</div>` : '';
+    finImpression(w, 'Corrigé complet - ' + o.titre, `<div class="copie"><div class="ent"><div><h1>${esc(o.titre)} — corrigé complet de la banque</h1>
+      <div>Onglet « ${esc(o.onglet)} » · ${o.questions.length} question(s) : ${Object.entries(tri).map(([t, n]) => n + ' ' + t).join(', ')} · le numéro de ligne renvoie au Sheet</div></div></div>${err}
+      ${o.questions.map((x, i) => questionHtml(x, i, 'corrige').replace('<div class="t">', `<div class="t"><span style="font-weight:normal">[ligne ${x.ligne}]</span> `)).join('')}</div>`);
   } else if (b.dataset.a === 'essai') {
     try { localStorage.setItem('qcm_essai', JSON.stringify({ mdp: MDP, t: Date.now() })); } catch (x) {}
     window.open('index.html#essai=' + encodeURIComponent(q.id), '_blank');
@@ -225,13 +248,23 @@ $('cartes').addEventListener('click', async e => {
   }
 });
 $('cartes').addEventListener('change', async e => {
-  const i = e.target; if (!i.dataset.a) return;
+  const i = e.target;
+  if (i.dataset.cl !== undefined) {
+    const carte = i.closest('[data-i]'), q = D.qcms[+carte.dataset.i];
+    const valeur = [...carte.querySelectorAll('[data-cl]:checked')].map(x => x.dataset.cl).join(', ');
+    carte.querySelector('.choixCl summary').textContent = valeur || 'Toutes les classes';
+    const o = await appel('prof_qcm', { qcm: q.id, champ: 'classes', valeur });
+    if (!o.ok) alert(o.err); else q.classes = valeur;
+    return;
+  }
+  if (!i.dataset.a) return;
   const q = D.qcms[+i.closest('[data-i]').dataset.i];
   const valeur = i.type === 'checkbox' ? i.checked : i.type === 'number' ? +i.value : i.value.trim();
   const o = await appel('prof_qcm', { qcm: q.id, champ: i.dataset.a, valeur });
   if (!o.ok) alert(o.err); else { q[i.dataset.a] = valeur; }
 });
 
+document.addEventListener('click', e => { document.querySelectorAll('.choixCl[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 /* ---------- Vue Résultats ---------- */
 function suspects(qcm, classe, pseudo) {
   return D.journal.filter(j => (j.gravite === 'suspect' || j.gravite === 'blocage') && cle('', j.classe, j.pseudo) === cle('', classe, pseudo) && (!j.qcm || j.qcm === qcm));
@@ -390,6 +423,8 @@ function questionHtml(q, i, mode) {   // mode : 'copie' (réponses de l'élève)
     else {
       if (mode === 'copie') h += `<div class="o">Réponse donnée : ${q.r == null || q.r === '' ? '<i>pas de réponse</i>' : '<b>' + esc(String(q.r).replace(/E(-?\d+)/, ' × 10^$1')) + '</b> ' + esc(q.u || '')} ${q.etat === 'juste' ? '✓' : q.r ? '✗' : ''}</div>`;
       h += `<div class="o bonne">Réponse attendue : ${fmt(q.n)} ${esc(q.u || '')}</div>`;
+      if (mode === 'corrige' && (q.strict || q.tol !== undefined)) h += `<div class="mention">${q.strict ? 'Forme exacte exigée' : 'Tolérance : ± ' + nb(q.tol)}</div>`;
+      else if (mode === 'corrige' && /\//.test(q.n)) h += '<div class="mention">Formes équivalentes acceptées (fraction, décimal…)</div>';
     }
   }
   if (mode !== 'sujet' && q.e) h += `<div class="exp">${fmt(q.e)}</div>`;
