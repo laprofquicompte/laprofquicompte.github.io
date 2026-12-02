@@ -108,7 +108,8 @@ sup{font-size:.7em}
 .calcUtil[hidden]{display:none}
 body.calcOuverte main{padding-bottom:360px}
 /* ----- Filigrane (pseudo + heure) visible sur toute capture d'écran ----- */
-#filigrane{position:fixed;inset:0;z-index:40;pointer-events:none;background-repeat:repeat;opacity:.16}
+#filigrane{position:fixed;left:0;right:0;bottom:0;z-index:45;pointer-events:none;text-align:center;font:600 12px/1.2 var(--f);color:var(--mut);padding:6px 10px calc(6px + env(safe-area-inset-bottom));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.entest main{padding-bottom:70px}
 body:not(.entest) #filigrane{display:none}
 /* ----- Fin / blocage ----- */
 .note{font:700 4.2rem/1 var(--fh);text-align:center;margin:18px 0 6px}
@@ -402,14 +403,11 @@ function lancer(o, fs) {
 }
 
 
-// Filigrane : pseudo, classe, date et heure répétés en fond, pour qu'une capture d'écran qui circule montre d'où elle vient
+// Filigrane : pseudo, classe, date et heure en bas de l'écran, pour qu'une capture d'écran qui circule montre d'où elle vient
 function poserFiligrane() {
   const d = new Date();
   const quand = d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  const txt = (E.essai ? 'Professeur (essai)' : E.pseudo + ' · ' + E.classe) + ' · ' + quand;
-  const x = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="150" y="95" text-anchor="middle" transform="rotate(-24 150 85)" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#1f2328">${x(txt)}</text></svg>`;
-  $('filigrane').style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  $('filigrane').textContent = (E.essai ? 'Professeur (essai)' : E.pseudo + ' · ' + E.classe) + ' · ' + quand;
 }
 
 /* ---------- 5. Questions ---------- */

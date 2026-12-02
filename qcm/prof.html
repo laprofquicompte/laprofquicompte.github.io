@@ -269,7 +269,7 @@ function rendreRes() {
         <td><span class="st ${st}">${esc(etiq)}</span>${d && d.motif ? `<div class="info">${esc(d.motif)}</div>` : ''}</td>
         <td class="n">${r.derniereTerm ? nb(r.derniereTerm.points) + ' / ' + r.derniereTerm.sur : (d && d.points != null && d.statut === 'Bloqué' ? '<span class="info">(' + nb(d.points) + ' / ' + d.sur + ' au blocage)</span>' : '')}</td>
         <td class="n">${r.meilleure ? nb(r.meilleure.points) + ' / ' + r.meilleure.sur : ''}</td><td class="n">${s20(r.meilleure)}</td>
-        <td>${r.derniereTerm ? duree(r.derniereTerm.debut, r.derniereTerm.fin) : ''}</td><td>${r.t.length || ''}</td>
+        <td>${r.derniereTerm ? duree(r.derniereTerm.debut, r.derniereTerm.fin) : ''}</td><td>${r.t.length || ''}${d && d.statut !== 'En cours' ? ` <button class="b" title="Voir / imprimer la dernière copie" data-copie1="${esc(d.id)}">🖨</button>` : ''}</td>
         <td>${bloque ? `<button class="b r" data-aut="${esc(d.id)}">Autoriser une nouvelle tentative</button>` : ''}</td></tr>`;
     }).join('') + '</tbody></table>';
 }
@@ -282,6 +282,7 @@ $('tabRes').addEventListener('click', async e => {
     const o = await appel('prof_autoriser', { id: a.dataset.aut });
     if (!o.ok) alert(o.err); charger(); return;
   }
+  const cp = e.target.closest('[data-copie1]'); if (cp) { imprimerCopies([cp.dataset.copie1], 'Copie'); return; }
   const r = e.target.closest('[data-rap]'); if (r) { e.preventDefault(); const [c, p] = r.dataset.rap.split('|'); rapport(c, p); }
 });
 
@@ -333,11 +334,13 @@ function rapport(classe, pseudo) {
       const rapide = c.statut === 'Terminé' && c.debut && c.fin && (new Date(c.fin) - new Date(c.debut)) / 1000 / c.sur < 5;
       return `<div class="tent"><b>${esc(titre(c.qcm))}</b> · tentative ${c.tentative} · <span class="st ${c.statut === 'En cours' ? 'cours' : c.statut}">${esc(c.statut)}</span>${c.reprise ? ' <span class="info">(reprise autorisée)</span>' : ''}
         <div class="info">${dt(c.debut)}${c.fin ? ' → ' + new Date(c.fin).toLocaleTimeString('fr-FR') + ' (' + duree(c.debut, c.fin) + ')' : ''} · ${esc(c.appareil)}${c.points != null ? ' · note ' + nb(c.points) + ' / ' + c.sur : ''}</div>
+        ${c.statut !== 'En cours' ? `<button class="b" style="margin:6px 0" data-copie="${esc(c.id)}">🖨 Voir / imprimer cette copie</button>` : ''}
         ${c.motif ? `<div class="err">Motif : ${esc(c.motif)}</div>` : ''}${rapide ? '<div class="err">⏱ Très rapide : moins de 5 s par question en moyenne</div>' : ''}
         ${ev.map(j => `<div class="ev ${j.gravite}"><small>${new Date(j.date).toLocaleTimeString('fr-FR')}</small> <b>${esc(j.evenement)}</b>${j.detail ? ' — ' + esc(j.detail) : ''}</div>`).join('')}</div>`;
     }).join('') +
     (horsCopie.length ? '<h3>Connexions</h3>' + horsCopie.map(j => `<div class="ev ${j.gravite}"><small>${dt(j.date)}</small> <b>${esc(j.evenement)}</b>${j.detail ? ' — ' + esc(j.detail) : ''}</div>`).join('') : '') +
     (!C.length && !horsCopie.length ? '<p class="vide">Rien pour ce pseudo.</p>' : '');
+  $('fen').querySelectorAll('[data-copie]').forEach(b => b.onclick = () => imprimerCopies([b.dataset.copie], 'Copie de ' + pseudo));
   $('modal').hidden = false;
   $('xModal').onclick = () => { $('modal').hidden = true; };
 }
@@ -409,16 +412,20 @@ $('pdf').onclick = async () => {
     else { const c = choix === 'meilleure' ? r.meilleure : r.derniereTerm; if (c) ids.push(c.id); }
   });
   if (!ids.length) { alert('Aucune copie terminée pour ce choix.'); return; }
-  const w = fenetreImpression('Corrections');
+  imprimerCopies(ids, 'Corrections - ' + q.titre);
+};
+// Ouvre la ou les copies corrigées, prêtes à imprimer (ou à montrer à l'élève à l'écran)
+async function imprimerCopies(ids, titre) {
+  const w = fenetreImpression(titre);
   const o = await appel('prof_copies', { ids });
   if (!o.ok) { w.document.body.innerHTML = '<p>' + esc(o.err) + '</p>'; return; }
   const html = o.copies.filter(c => !c.err).map(c => `<div class="copie"><div class="ent"><div><h1>${esc(o.titres[c.qcm] || c.qcm)}</h1>
-      <div>Pseudo : <b>${esc(c.pseudo)}</b> · ${esc(c.classe)} · ${jour(c.debut)} · tentative ${c.tentative}${c.statut === 'Bloqué' ? ' · <b>TEST BLOQUÉ</b> (' + esc(c.motif) + ')' : ''}</div></div>
-      <div class="note">${nb(c.points)} / ${c.sur}<br><small>soit ${nb(c.points / c.sur * 20)} / 20</small></div></div>
+      <div>Pseudo : <b>${esc(c.pseudo)}</b> · ${esc(c.classe)} · ${jour(c.debut)} · tentative ${c.tentative}${c.statut === 'Bloqué' || c.statut === 'Interrompu' ? ' · <b>TEST ' + (c.statut === 'Bloqué' ? 'BLOQUÉ' : 'INTERROMPU') + '</b>' + (c.motif ? ' (' + esc(c.motif) + ')' : '') : ''}</div></div>
+      <div class="note">${c.points == null ? '—' : nb(c.points)} / ${c.sur}<br><small>${c.points == null ? '' : 'soit ' + nb(c.points / c.sur * 20) + ' / 20'}</small></div></div>
       <div class="leg">Case cochée = ta réponse · ✓ et souligné = bonne réponse · ✗ = mauvais choix</div>
       ${c.questions.map((x, i) => questionHtml(x, i, 'copie')).join('')}</div>`).join('');
-  finImpression(w, 'Corrections - ' + q.titre, html);
-};
+  finImpression(w, titre, html || '<p style="padding:20px">Copie introuvable (elle a peut-être été archivée).</p>');
+}
 
 /* ---------- Démarrage ---------- */
 if (!/^https:\/\//.test(API) && !/^\//.test(API)) { $('msgLogin').textContent = 'Renseigne d’abord l’adresse du script dans config.js.'; }
