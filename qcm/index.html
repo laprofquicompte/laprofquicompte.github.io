@@ -111,6 +111,9 @@ body.calcOuverte main{padding-bottom:360px}
 #filigrane{position:fixed;left:0;right:0;bottom:0;z-index:45;pointer-events:none;text-align:center;font:600 12px/1.2 var(--f);color:var(--mut);padding:6px 10px calc(6px + env(safe-area-inset-bottom));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.entest main{padding-bottom:70px}
 body:not(.entest) #filigrane{display:none}
+/* ----- Mode avion ----- */
+.etatReseau{font-weight:800;font-size:1.05rem;margin:14px 0}
+.etatReseau.on{color:var(--red)}.etatReseau.off{color:var(--teal)}
 /* ----- Fin / blocage ----- */
 .note{font:700 4.2rem/1 var(--fh);text-align:center;margin:18px 0 6px}
 .note small{font-size:.45em;color:var(--mut)}
@@ -172,6 +175,7 @@ body.entest,body.entest *{-webkit-user-select:none;user-select:none;-webkit-touc
         <li data-i="✔">Bonne réponse : 1 point. Mauvaise réponse ou pas de réponse : 0 point.</li>
         <li data-i="½">Questions à plusieurs réponses : 0,5 point si tu en trouves une partie sans cocher de mauvaise réponse.</li>
         <li data-i="➡">Une question à la fois, pas de retour en arrière.</li>
+        <li data-i="✈️" id="cAvion" hidden><b>Mode avion obligatoire</b> : tu télécharges d’abord le sujet, puis tu coupes Wi-Fi et données. Rallumer internet pendant le test <b>bloque ton test</b>.</li>
         <li data-i="🔒"><b>Ne quitte pas cette page</b> : changer d’application, d’onglet, sortir du plein écran ou partager l’écran <b>bloque ton test</b>.</li>
       </ul>
       <div class="alerte" id="cSplit" hidden>Ferme l’écran partagé ou la fenêtre flottante : le navigateur doit occuper tout l’écran.</div>
@@ -191,6 +195,27 @@ body.entest,body.entest *{-webkit-user-select:none;user-select:none;-webkit-touc
       <button class="btn" id="suivant">Question suivante</button>
     </div>
     <p class="rappel" id="rappel"></p>
+  </section>
+
+  <!-- 4 bis. Mode avion -->
+  <section class="ecran" id="eAvion" hidden>
+    <div class="carte" style="text-align:center">
+      <h2>✓ Sujet téléchargé</h2>
+      <p style="font-size:1.1rem">Active maintenant le <b>mode avion</b>.<br>Vérifie que le <b>Wi-Fi</b> et les <b>données mobiles</b> sont coupés.</p>
+      <p class="etatReseau" id="avEtat"></p>
+      <button class="btn ok" id="avGo" disabled>Commencer le test</button>
+      <p class="sous" style="margin-top:12px">Ne rallume pas internet avant d’avoir terminé : ton test serait bloqué.</p>
+    </div>
+  </section>
+
+  <!-- 5 bis. Envoi de la copie -->
+  <section class="ecran" id="eEnvoi" hidden>
+    <div class="carte" style="text-align:center">
+      <h2>Test terminé</h2>
+      <p style="font-size:1.1rem" id="envMsg"></p>
+      <p class="etatReseau" id="envEtat"></p>
+      <p class="sous">Ne ferme pas cette page : ta copie part automatiquement dès que la connexion revient.</p>
+    </div>
   </section>
 
   <!-- 6. Fin -->
@@ -341,6 +366,9 @@ $('qcms').onclick = e => {
   E.qcm = E.liste.find(q => q.id === b.dataset.q);
   $('cTitre').textContent = E.qcm.titre;
   $('cNb').textContent = E.qcm.n + ' questions tirées au hasard.';
+  E.avion = !!E.qcm.avion && TACTILE();   // mode avion exigé sur téléphone et tablette seulement
+  $('cAvion').hidden = !E.avion;
+  $('commencer').textContent = E.avion ? 'Télécharger le sujet' : 'Passer en plein écran et commencer';
   $('msgConsignes').textContent = '';
   majSplit();
   montrer('eConsignes');
@@ -368,9 +396,21 @@ async function pleinEcran() {
     return enPleinEcran();
   } catch (e) { return false; }
 }
+let SUJET = null;
 $('commencer').onclick = async () => {
   if (ecranPartage()) { majSplit(); return; }
   $('commencer').disabled = true;
+  if (E.avion) {
+    charge(true);
+    const o = await appel('debut', { classe: E.classe, pseudo: E.pseudo, code: E.code, qcm: E.qcm.id, appareil });
+    charge(false);
+    $('commencer').disabled = false;
+    if (!o.ok) { if (o.bloque) { $('bMotif').textContent = o.err; montrer('eBloque'); return; } $('msgConsignes').textContent = o.err; return; }
+    SUJET = o;
+    try { localStorage.setItem('qcm_encours', JSON.stringify({ id: o.id, t: Date.now() })); } catch (e) {}   // quitter maintenant = test interrompu
+    montrer('eAvion'); majAvion();
+    return;
+  }
   const fs = await pleinEcran();
   charge(true);
   const o = await appel('debut', { classe: E.classe, pseudo: E.pseudo, code: E.code, qcm: E.qcm.id, appareil });
@@ -382,6 +422,25 @@ $('commencer').onclick = async () => {
     $('msgConsignes').textContent = o.err; return;
   }
   lancer(o, fs);
+};
+
+// Attente du mode avion (la surveillance n'est pas encore active : l'élève peut ouvrir ses réglages)
+function majAvion() {
+  if ($('eAvion').hidden) return;
+  const off = !navigator.onLine;
+  $('avEtat').textContent = off ? '✈️ Hors ligne : tu peux commencer' : '📶 Internet encore allumé';
+  $('avEtat').className = 'etatReseau ' + (off ? 'off' : 'on');
+  $('avGo').disabled = !off;
+}
+window.addEventListener('online', majAvion); window.addEventListener('offline', majAvion); setInterval(majAvion, 500);
+$('avGo').onclick = async () => {
+  if (navigator.onLine || !SUJET) { majAvion(); return; }
+  if (ecranPartage()) { $('avEtat').textContent = 'Ferme l’écran partagé ou la fenêtre flottante.'; return; }
+  $('avGo').disabled = true;
+  const fs = await pleinEcran();
+  S.avion = true;
+  lancer(SUJET, fs);
+  enFile('evenement', { id: E.id, type: 'Mode avion activé, test commencé hors ligne', detail: 'à ' + heureTel(), gravite: 'info' });
 };
 
 function lancer(o, fs) {
@@ -505,15 +564,24 @@ async function terminer() {
   S.arme = false; E.fini = true;
   fermerCalc();
   $('suivant').disabled = true;
-  charge(true);
-  let o;
-  for (let k = 0; k < 20; k++) {
-    o = await appel('fin', { id: E.id, reponses: E.R }, 1);
-    if (!o.reseau) break;
-    $('rappel').textContent = 'Connexion perdue : ne ferme pas la page, nouvel essai en cours…';
-    await new Promise(r => setTimeout(r, 4000));
+  if (enPleinEcran()) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+  let o, k = 0;
+  for (;;) {
+    if (navigator.onLine) {
+      if (k === 0) charge(true);
+      o = await appel('fin', { id: E.id, reponses: E.R }, 1);
+      charge(false);
+      if (!o.reseau) break;
+    }
+    k++;
+    $('envMsg').innerHTML = S.avion ? 'Désactive le <b>mode avion</b> pour envoyer ta copie.' : 'Connexion perdue. Vérifie ton Wi-Fi ou tes données.';
+    $('envEtat').textContent = navigator.onLine ? '📶 Connexion… envoi en cours' : '✈️ Hors ligne';
+    $('envEtat').className = 'etatReseau ' + (navigator.onLine ? 'off' : 'on');
+    document.body.classList.remove('entest');
+    montrer('eEnvoi');
+    await new Promise(r => setTimeout(r, navigator.onLine ? 3000 : 800));
   }
-  charge(false);
+  viderFile();
   $('suivant').disabled = false;
   try { localStorage.removeItem('qcm_encours'); } catch (e) {}
   libererEveil();
@@ -534,11 +602,11 @@ async function terminer() {
 }
 
 /* ---------- Surveillance ---------- */
-const S = { arme: false, pleinEcranVoulu: false, sansFocus: 0, bloque: false };
+const S = { arme: false, pleinEcranVoulu: false, sansFocus: 0, bloque: false, avion: false };
 function bloquer(motif) {
   if (!S.arme || S.bloque || E.essai || E.fini) return;
   S.arme = false; S.bloque = true;
-  envoiUrgent('alarme', { id: E.id, motif, reponses: E.R });
+  envoiUrgent('alarme', { id: E.id, motif: motif + ' (à ' + heureTel() + ' sur le téléphone)', reponses: E.R });
   try { localStorage.removeItem('qcm_encours'); } catch (e) {}
   fermerCalc();
   document.body.classList.remove('entest');
@@ -549,10 +617,12 @@ function bloquer(motif) {
   sirene();
   try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
 }
-function signaler(type, detail) { if (S.arme && !E.essai) enFile('evenement', { id: E.id, type, detail: detail || '', gravite: 'suspect' }); }
+const heureTel = () => new Date().toLocaleTimeString('fr-FR');
+function signaler(type, detail) { if (S.arme && !E.essai) enFile('evenement', { id: E.id, type, detail: (detail ? detail + ' · ' : '') + 'à ' + heureTel(), gravite: 'suspect' }); }
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) bloquer('Changement d’application ou d’onglet, ou écran éteint pendant le test'); });
 window.addEventListener('pagehide', () => bloquer('Page fermée ou rechargée pendant le test'));
+window.addEventListener('online', () => { if (S.avion) bloquer('Internet rallumé pendant le test (mode avion désactivé)'); });
 const finPleinEcran = () => { if (!enPleinEcran() && S.pleinEcranVoulu) bloquer('Sortie du plein écran'); };
 document.addEventListener('fullscreenchange', finPleinEcran);
 document.addEventListener('webkitfullscreenchange', finPleinEcran);
@@ -560,6 +630,7 @@ document.addEventListener('webkitfullscreenchange', finPleinEcran);
 setInterval(() => {
   if (!S.arme) { S.sansFocus = 0; return; }
   if (ecranPartage()) { bloquer('Écran partagé ou fenêtre flottante pendant le test'); return; }
+  if (S.avion && navigator.onLine) { bloquer('Internet rallumé pendant le test (mode avion désactivé)'); return; }
   if (document.hasFocus()) {
     if (S.sansFocus) { const d = (Date.now() - S.sansFocus) / 1000; if (d >= 0.3) signaler('Perte de focus courte', d.toFixed(1).replace('.', ',') + ' s'); S.sansFocus = 0; }
     return;

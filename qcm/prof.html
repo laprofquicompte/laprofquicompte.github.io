@@ -214,7 +214,8 @@ function rendreQcm() {
     <div class="ligne"><label>Questions tirées <input type="number" min="1" max="200" value="${q.n}" data-a="n"></label>
       <label>Tentatives max <input type="number" min="1" max="20" value="${q.tentatives}" data-a="tentatives"></label>
       <label>Noté sur <input type="number" min="1" max="100" step="0.5" value="${q.noteSur}" data-a="noteSur"></label></div>
-    <div class="ligne"><label><input type="checkbox" ${q.calc ? 'checked' : ''} data-a="calc"> Calculatrice</label></div>
+    <div class="ligne"><label><input type="checkbox" ${q.calc ? 'checked' : ''} data-a="calc"> Calculatrice</label>
+      <label title="Sur téléphone : le sujet est téléchargé, puis l’élève passe en mode avion. Aucune notification ne peut arriver pendant le test."><input type="checkbox" ${q.avion ? 'checked' : ''} data-a="avion"> Mode avion (téléphones)</label></div>
     <div class="ligne"><span>Classes</span><details class="choixCl"><summary>${esc(q.classes || 'Toutes les classes')}</summary><div>
       ${toutesClasses().map(c => `<label><input type="checkbox" data-cl="${esc(c)}" ${q.classes.split(',').map(s => s.trim()).includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('')}
       <p class="info">Aucune case cochée = toutes les classes.</p></div></details></div>
@@ -298,6 +299,7 @@ function lignesRes() {
     r.derniereTerm = term[term.length - 1] || null;
     r.meilleure = term.slice().sort((a, b) => (b.points / b.sur) - (a.points / a.sur))[0] || null;
     r.sus = suspects(qcm, r.classe, r.pseudo);
+    r.restant = (q.tentatives || 1) - r.t.filter(c => !c.reprise).length;
     r.rapide = term.some(c => c.debut && c.fin && (new Date(c.fin) - new Date(c.debut)) / 1000 / c.sur < 5);
     return r;
   }).sort((a, b) => a.classe.localeCompare(b.classe) || a.pseudo.localeCompare(b.pseudo, 'fr', { sensitivity: 'base' }));
@@ -311,20 +313,21 @@ function rendreRes() {
     L.map(r => {
       const d = r.derniere, st = !d ? 'rien' : d.statut === 'En cours' ? 'cours' : d.statut;
       const bloque = d && (d.statut === 'Bloqué' || d.statut === 'Interrompu' || d.statut === 'En cours') && !d.reprise;
-      const etiq = !d ? 'pas fait' : d.statut + (d.reprise ? ' (reprise autorisée)' : '');
+      const encore = d && d.statut === 'Terminé' && !d.reprise && r.restant <= 0;   // a fini, plus de tentative : 2e chance possible
+      const etiq = !d ? 'pas fait' : d.statut + (d.reprise ? (d.statut === 'Terminé' ? ' (nouvelle tentative accordée)' : ' (reprise autorisée)') : '');
       return `<tr class="${r.sus.length ? 'alerte' : ''}"><td>${esc(r.classe)}</td><td><a href="#" data-rap="${esc(r.classe)}|${esc(r.pseudo)}"><b>${esc(r.pseudo)}</b></a> ${r.sus.length ? `<span class="flag">⚠ ${r.sus.length}</span>` : ''} ${r.rapide ? '<span class="flag">⏱</span>' : ''}</td>
         <td><span class="st ${st}">${esc(etiq)}</span>${d && d.motif ? `<div class="info">${esc(d.motif)}</div>` : ''}</td>
         <td class="n">${r.derniereTerm ? nb(r.derniereTerm.points) + ' / ' + r.derniereTerm.sur : (d && d.points != null && d.statut === 'Bloqué' ? '<span class="info">(' + nb(d.points) + ' / ' + d.sur + ' au blocage)</span>' : '')}</td>
         <td class="n">${r.meilleure ? nb(r.meilleure.points) + ' / ' + r.meilleure.sur : ''}</td><td class="n">${s20(r.meilleure)}</td>
         <td>${r.derniereTerm ? duree(r.derniereTerm.debut, r.derniereTerm.fin) : ''}</td><td>${r.t.length || ''}${d && d.statut !== 'En cours' ? ` <button class="b" title="Voir / imprimer la dernière copie" data-copie1="${esc(d.id)}">🖨</button>` : ''}</td>
-        <td>${bloque ? `<button class="b r" data-aut="${esc(d.id)}">Autoriser une nouvelle tentative</button>` : ''}</td></tr>`;
+        <td>${bloque ? `<button class="b r" data-aut="${esc(d.id)}" data-lib="Autoriser une nouvelle tentative">Autoriser une nouvelle tentative</button>` : encore ? `<button class="b" data-aut="${esc(d.id)}" data-lib="Accorder une 2e chance" title="L’élève pourra refaire le QCM ; sa meilleure note est gardée">Accorder une 2e chance</button>` : ''}</td></tr>`;
     }).join('') + '</tbody></table>';
 }
 ['fQcm', 'fClasse'].forEach(id => $(id).onchange = rendreRes);
 $('tabRes').addEventListener('click', async e => {
   const a = e.target.closest('[data-aut]');
   if (a) {
-    if (!a.dataset.sur) { a.dataset.sur = 1; a.textContent = 'Confirmer ?'; setTimeout(() => { if (a.isConnected) { delete a.dataset.sur; a.textContent = 'Autoriser une nouvelle tentative'; } }, 4000); return; }
+    if (!a.dataset.sur) { a.dataset.sur = 1; a.textContent = 'Confirmer ?'; setTimeout(() => { if (a.isConnected) { delete a.dataset.sur; a.textContent = a.dataset.lib; } }, 4000); return; }
     a.disabled = true;
     const o = await appel('prof_autoriser', { id: a.dataset.aut });
     if (!o.ok) alert(o.err); charger(); return;
